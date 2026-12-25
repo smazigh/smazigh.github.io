@@ -45,7 +45,8 @@
 <p><span class="todo">TODO: one real run, with the GPU model and the numbers. The repo has only an example output.</span></p>
 <h2>What I would change</h2>
 <h3>Let the GPU finish before stopping the timer</h3>
-<p>PyTorch hands work to the GPU and <a href="https://docs.pytorch.org/docs/main/notes/cuda.html">returns before it is done</a>. The burn-in and the mixed precision test stop their timer at that moment, and only then read the loss, which is where the waiting happens. So the step times they report are too short. The fix is one line: <code>torch.cuda.synchronize()</code> before reading the clock.</p>
+<p>PyTorch hands work to the GPU and <a href="https://docs.pytorch.org/docs/main/notes/cuda.html">returns before it is done</a>. The convolution part of the burn-in stops its timer at that moment and reads the loss afterwards, which is where the waiting happens. So its step times are too short.</p>
+<p>The mixed precision test has the same gap, but on one side only. The FP32 loop stops early, while AMP has to wait for the GPU inside the step. The speed-up it prints is unfair to AMP. One line fixes both: <code>torch.cuda.synchronize()</code> before reading the clock.</p>
 <figure class="wide"><div class="lanes" role="img" aria-label="Sketch of one training step. The CPU starts the work quickly and the GPU finishes much later. The timer in the code stops when the CPU is done.">
 <div><b>CPU</b><span style="--a:0;--z:34">starts the work</span><span class="idle" style="--a:34;--z:100">waits for the loss</span></div>
 <div><b>GPU</b><span style="--a:6;--z:100">does the work</span></div>
@@ -55,7 +56,7 @@
 <h3>End with a verdict</h3>
 <p>The config file asks for 95% utilisation, but no code reads that value. The burn-in ends with a summary that a person has to judge. It should end with pass or fail, so a script can act on it.</p>
 <h3>Report every GPU</h3>
-<p>In the distributed runs only GPU 0 reports its numbers. If GPU 5 is the slow one, all of them slow down and the log cannot say why. The <a href="/projects/ring-all-reduce/">ring all-reduce</a> shows how that happens.</p>
+<p>In the distributed runs only the first GPU reports its numbers. If GPU 5 is the slow one, all of them slow down and the log cannot say why. The <a href="/projects/ring-all-reduce/">ring all-reduce</a> shows how that happens.</p>
 <nav class="next" aria-label="More projects"><a href="/projects/ring-all-reduce/">Next: a ring all-reduce, in letters</a><a href="/writing/the-timer-stopped-early/">Draft: the timer stopped before the GPU did</a></nav>
 </article>
 </main>

@@ -62,7 +62,8 @@ Two things to decide:
 | X account, article, photo | the site as it was |
 | 7 workloads, three ways to start them | `workloads/` and `deployment/` in pytorch-testing-suite |
 | 279 test functions | counted in `tests/` of the same repo |
-| Timer stops before the GPU is done | `gpu_burnin.py` and `mixed_precision.py`: `end_iteration()` comes before `loss.item()` |
+| Timer stops before the GPU is done | `gpu_burnin.py` and the FP32 loop in `mixed_precision.py`: `end_iteration()` comes before `loss.item()` |
+| AMP waits inside the step | `scaler.step()` calls `.item()` in PyTorch's `grad_scaler.py` (read at v2.1.0) |
 | The 95% target is never read | `target_utilization` appears in `config.yaml` and in no Python file |
 | Only GPU 0 reports in distributed runs | `ddp_training.py`, `fsdp_training.py`: metrics are kept on rank 0 |
 | Six prototypes, June to August 2019 | folders and commits in BA_webdev |
