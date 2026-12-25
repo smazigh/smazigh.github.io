@@ -35,24 +35,27 @@
     const weight = m => Math.round(100 + 800 * (bits(m) - 1) / (N - 1));
     const cost = g => slow.has(g) ? SLOW : 1;
     const stepCost = () => slow.size ? SLOW : 1;
-    const label = c => [el('span', 'w', wide[c]), el('span', 'n', narrow[c])];
+    const at = (list, c) => list.slice(0, c).join('').length;
+    // Both versions of a chunk are in the page; the stylesheet picks the wide or the narrow one.
+    const place = (e, c) => {
+      e.append(el('span', 'w', wide[c]), el('span', 'n', narrow[c]));
+      for (const [k, v] of [['--sw', at(wide, c)], ['--lw', wide[c].length], ['--sn', at(narrow, c)], ['--ln', narrow[c].length]]) e.style.setProperty(k, v);
+      return e;
+    };
 
     function build() {
       N = narrow.length;
       root.style.setProperty('--n', N);
-      const at = (list, c) => list.slice(0, c).join('').length;
       cells = []; toks = []; links = [];
       wall.replaceChildren(); rail.replaceChildren();
       for (let g = 0; g < N; g++) {
         const row = el('div', 'row');
-        cells.push(narrow.map((_, c) => { const b = el('b'); b.append(...label(c)); row.append(b); return b; }));
+        cells.push(narrow.map((_, c) => { const b = place(el('b'), c); row.append(b); return b; }));
         wall.append(row);
       }
       // One tile per chunk, plus a twin so the last GPU's tile can re-enter at the top.
       for (let c = 0; c < N; c++) toks.push([0, 1].map(() => {
-        const d = el('div', 'tok'); d.append(...label(c));
-        for (const [k, v] of [['--sw', at(wide, c)], ['--lw', wide[c].length], ['--sn', at(narrow, c)], ['--ln', narrow[c].length]]) d.style.setProperty(k, v);
-        wall.append(d); return d;
+        const d = place(el('div', 'tok'), c); wall.append(d); return d;
       }));
       for (let g = 0; g < N; g++) {
         const node = el('span', '', 'GPU ' + g), b = el('button', '', 'Slow');

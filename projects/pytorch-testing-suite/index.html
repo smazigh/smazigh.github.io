@@ -47,10 +47,10 @@
 <h3>Let the GPU finish before stopping the timer</h3>
 <p>PyTorch hands work to the GPU and <a href="https://docs.pytorch.org/docs/main/notes/cuda.html">returns before it is done</a>. The burn-in and the mixed precision test stop their timer at that moment, and only then read the loss, which is where the waiting happens. So the step times they report are too short. The fix is one line: <code>torch.cuda.synchronize()</code> before reading the clock.</p>
 <figure class="wide"><div class="lanes" role="img" aria-label="Sketch of one training step. The CPU starts the work quickly and the GPU finishes much later. The timer in the code stops when the CPU is done.">
-<div><b>CPU</b><span style="--a:0;--z:22">starts the work</span><span class="idle" style="--a:22;--z:96">waits for the loss</span></div>
-<div><b>GPU</b><span style="--a:5;--z:96">does the work</span></div>
-<div><b>Timer now</b><span class="slow" style="--a:0;--z:22">stops here</span></div>
-<div><b>Timer fixed</b><span class="go" style="--a:0;--z:96">stops here</span></div>
+<div><b>CPU</b><span style="--a:0;--z:34">starts the work</span><span class="idle" style="--a:34;--z:100">waits for the loss</span></div>
+<div><b>GPU</b><span style="--a:6;--z:100">does the work</span></div>
+<div><b>Timer now</b><span class="slow end" style="--a:0;--z:34">stops here</span></div>
+<div><b>Timer fixed</b><span class="go end" style="--a:0;--z:100">stops here</span></div>
 </div><figcaption>One step of the burn-in. A sketch of the order of events, not a measurement.</figcaption></figure>
 <h3>End with a verdict</h3>
 <p>The config file asks for 95% utilisation, but no code reads that value. The burn-in ends with a summary that a person has to judge. It should end with pass or fail, so a script can act on it.</p>
