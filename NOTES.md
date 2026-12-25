@@ -49,6 +49,11 @@ They are written in your voice, but they come from reading the public repos:
 - **"My bachelor's thesis at KIT."** Taken from the repo name (BA), a commit message and the start page of the app, which names the institute.
 - **The two outline drafts.** They are listed under Writing, marked as drafts and hidden from search engines. Delete them if you would not write them.
 
+Two things to decide:
+
+- `LICENSE` still names the author of the old theme's starter kit. Put your own name there or remove the file.
+- The old site's tagline, "Solving problems, one at a time.", now sits in the footer.
+
 ## Where the facts come from
 
 | Fact | Source |

@@ -70,13 +70,13 @@
 <p>The weight of a letter is the sum: thin is one GPU’s share, black is everyone’s. The typeface gives every letter the same width at every weight, so nothing moves when a letter gets heavier.</p>
 <h2>The result</h2>
 <p>With N GPUs, each one sends 2(N − 1)/N times its own data. That is 1.5 times for four GPUs and 1.75 for eight, and it never reaches 2. Going through one GPU costs 6 and 14. As long as the GPUs do the adding themselves, <a href="https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf">no method can send less</a>.</p>
-<p>The catch is that every link has the same amount to carry. Slow one to a third of its speed and the whole ring takes three times as long, with 4, 6 or 8 GPUs. Letting the others start early does not help. I tried it, and the total stays the same.</p>
+<p>The catch is that every link has the same amount to carry. Slow one to a third of its speed and the whole ring takes three times as long, with 4, 6 or 8 GPUs. Letting the other GPUs start their next send early does not help. The slow link still has all its pieces to carry, and the total stays the same.</p>
 <h2>What I would change</h2>
 <p>The model leaves out the delay before each message and the time to add. A ring takes many small steps, so with small data that delay matters and a tree can win. Next I would add the delay, put a tree beside the ring, and compare both with a real node.</p>
 <p><span class="todo">TODO: measured times from real hardware, to set against the model.</span></p>
 <nav class="next" aria-label="More projects"><a href="/projects/energy-schedules/">Next: a front end for energy schedules</a><a href="/writing/the-slowest-link/">Draft: the slowest link sets the pace</a></nav>
 </article>
 </main>
-<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
+<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland<br>Solving problems, one at a time.</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
 </body>
 </html>

@@ -123,7 +123,7 @@
     }
     function play() {
       if (s >= laps()) reset();
-      if (still.matches) { while (s < laps()) land(); draw(); live.textContent = message(); return; }
+      if (still.matches) { while (s < laps()) land(); hit = []; draw(); live.textContent = message(); return; }
       playing = true; last = 0; cancelAnimationFrame(frameId); frameId = requestAnimationFrame(frame); draw();
     }
     run.onclick = () => { if (playing) { playing = false; draw(); } else play(); };

@@ -37,7 +37,7 @@
 <p>A PyTorch call on a GPU returns before the work is done. If the timer stops there, it measures how fast Python hands out work.</p>
 <h2>The example</h2>
 <p>This is the end of a training step in my own <a href="/projects/pytorch-testing-suite/">testing suite</a>:</p>
-<pre><code>loss.backward()
+<pre tabindex="0"><code>loss.backward()
 optimizer.step()
 
 iter_time = self.benchmark.end_iteration()
@@ -56,6 +56,6 @@ self.benchmark.record_loss(loss.item())</code></pre>
 <nav class="next" aria-label="More writing"><a href="/writing/">All writing</a></nav>
 </article>
 </main>
-<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
+<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland<br>Solving problems, one at a time.</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
 </body>
 </html>
