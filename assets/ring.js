@@ -103,7 +103,7 @@
           d.style.transform = `translateY(${((twin ? -1 : g) + e) * 100}%)`;
         });
       }
-      links.forEach((b, g) => { b.setAttribute('aria-pressed', slow.has(g)); b.textContent = slow.has(g) ? 'Slowed' : 'Slow'; });
+      links.forEach((b, g) => b.setAttribute('aria-pressed', slow.has(g)));
       const m = message(); if (say.textContent !== m) say.textContent = m;
       run.textContent = playing ? 'Pause' : s >= laps() ? 'Run again' : 'Run';
       one.disabled = playing;
