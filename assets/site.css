@@ -1,0 +1,5 @@
+:root{color-scheme:light dark}
+body{margin:0 auto;padding:1rem;max-width:44rem;font:1.125rem/1.55 system-ui,sans-serif}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem}
+.top,.foot{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem}
+.top a{margin-right:1rem}
