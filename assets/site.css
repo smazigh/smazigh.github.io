@@ -53,7 +53,7 @@ a:hover{text-decoration-thickness:3px}
 
 /* headings */
 h1,h2,h3{text-wrap:balance}
-h1,.big{margin:0;font:900 clamp(1.8rem,3.2vw,2.9rem)/1.1 var(--mono);letter-spacing:-.02em}
+h1{margin:0;font:900 clamp(1.8rem,3.2vw,2.9rem)/1.1 var(--mono);letter-spacing:-.02em}
 h2{margin:3rem 0 .7rem;font:900 1.375rem/1.25 var(--mono);letter-spacing:-.02em}
 h3{margin:1.9rem 0 .3rem;font:800 1.15rem/1.35 var(--text)}
 p{margin:.75rem 0;text-wrap:pretty}
@@ -63,7 +63,7 @@ p{margin:.75rem 0;text-wrap:pretty}
 .ring{container-type:inline-size;--rail:86px}
 /* the letters fill the width, but the wall leaves room for the buttons on a low screen */
 .wall,.rail{--k:11;--pitch:calc((100cqi - var(--rail))/var(--k));--em:min(calc(var(--pitch)/.65),max(100px,calc((100svh - 310px)/3.2)));--row:max(calc(var(--em)*.8),62px)}
-.letters .wall,.letters .rail{--k:var(--n);--em:calc(var(--pitch)/.65)}
+.letters .wall,.letters .rail{--k:var(--n);--em:min(calc(var(--pitch)/.65),max(48px,calc((100svh - 140px)/var(--n)/.8)))}
 .ring .box{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--rail);padding-bottom:24px}
 .wall{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
 .wall .row,.tok{height:var(--row);font:100 var(--em)/var(--row) var(--mono);white-space:pre;letter-spacing:calc(var(--pitch) - .65em)}
@@ -117,7 +117,21 @@ html:not(.js) .js-only{display:none}
 .list a:hover p,.list a:focus-visible p{color:inherit}
 .list .thin .t{font-weight:200}
 .list.small .t{font-size:clamp(1.2rem,2.2vw,1.7rem);line-height:1.25}
-@media (min-width:900px){.list a{grid-template-columns:8.5rem minmax(0,1fr)}.list .when{grid-row:1/3;padding-top:.6em}.list.small .when{padding-top:.3em}}
+.pic{display:none}
+@media (min-width:900px){
+  .list a{grid-template-columns:8.5rem minmax(0,1fr) auto}
+  .list .when{grid-row:1/3;padding-top:.6em}
+  .list.small .when{padding-top:.3em}
+  /* each project's own figure, small */
+  .pic{grid-column:3;grid-row:1/3;align-self:center;display:grid;width:216px;height:88px}
+  .three{--f:25px;grid-template-columns:repeat(3,auto);justify-content:space-between;align-content:center}
+  .day{grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;border-bottom:2px solid currentColor}
+  .day i{background:currentColor}
+  .lines{grid-template-columns:repeat(100,minmax(0,1fr));align-content:space-between}
+  .lines i{grid-column:calc(var(--a) + 1)/calc(var(--z) + 1);height:16px;background:currentColor}
+  .lines .slow{background:var(--slow)}.lines .go{background:var(--go)}
+  .list a:hover .pic,.list a:focus-visible .pic{--go:#fff}
+}
 
 /* inner pages */
 .head .wrap{padding-block:clamp(18px,3vw,40px) clamp(28px,4vw,52px)}
@@ -149,7 +163,6 @@ code{padding:.08em .32em;background:var(--tint);font:400 .86em var(--mono);overf
 pre{overflow-x:auto;padding:14px 16px;background:var(--tint);font-size:.95rem;line-height:1.5}
 pre code{padding:0;background:none;overflow-wrap:normal}
 .todo{padding:.05em .4em;background:var(--go);color:var(--on-go);font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:1rem}
 th,td{padding:10px 14px 10px 0;border-top:2px solid var(--line);text-align:left;vertical-align:top}
 thead th{border-top:0;font:400 .875rem/1.4 var(--mono)}
@@ -167,10 +180,11 @@ tbody th{font:900 .9375rem/1.55 var(--mono);width:17rem}
 @media (min-width:760px){.stepbox{--c:7;--g:26px}}
 .steps{list-style:none;margin:0;padding:0!important;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:22px var(--g)}
 .steps li{margin:0}
-.steps .mini{--f:calc((100cqi - (var(--c) - 1)*var(--g))/var(--c)/2.6);display:block;font:100 var(--f)/calc(var(--f)*.84) var(--mono);white-space:pre}
-.steps .mini i{display:block;font-style:normal}
-.steps b{display:inline-block;height:calc(var(--f)*.84);font-weight:var(--w)}
-.steps .hit{background:var(--go);color:var(--on-go)}
+.steps .mini{--f:calc((100cqi - (var(--c) - 1)*var(--g))/var(--c)/2.6)}
+.mini{display:block;font:100 var(--f)/calc(var(--f)*.84) var(--mono);white-space:pre}
+.mini i{display:block;font-style:normal}
+.mini b{display:inline-block;height:calc(var(--f)*.84);font-weight:var(--w)}
+.mini .hit{background:var(--go);color:var(--on-go)}
 .steps small{display:block;margin-top:8px;font:400 .875rem/1.4 var(--mono)}
 
 /* layers, on the about page */
