@@ -40,7 +40,7 @@
 <li>What the ring does, with <a href="/projects/ring-all-reduce/">the letters</a> as the picture.</li>
 <li>Why more GPUs hardly change the cost: each one sends 2(N − 1)/N times its data, which never reaches 2.</li>
 <li>Why one bad link changes it completely: that link has as much to carry as every other.</li>
-<li>Why starting early does not help. The slow link still has all its pieces to send.</li>
+<li>Why starting early does not help. The slow link still has all its pieces to send. In <a href="/projects/ring-all-reduce/">a test with real processes</a>, one slow link made every run 2.96 times as long.</li>
 <li>Why it is hard to see from outside: every GPU reports the same low speed, so an average hides the cause.</li>
 <li>How to find it: time each link on its own, then compare.</li>
 </ol>

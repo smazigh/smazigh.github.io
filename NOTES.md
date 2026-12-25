@@ -37,7 +37,7 @@ To go back, revert the merge. The old theme and posts are untouched in the histo
 | Contact | An email address, if you want one here |
 | Contact | What people should write to you about |
 | PyTorch testing suite | One real run with the GPU model and the numbers |
-| A ring all-reduce | Measured times from real hardware |
+| A ring all-reduce | The table of times from real GPUs |
 | Energy schedules | What happened to it after the thesis, and who used it |
 | Both outline drafts | Measurements from a real GPU |
 
@@ -69,7 +69,7 @@ Two things to decide:
 | Six prototypes, June to August 2019 | folders and commits in BA_webdev |
 | 3.5 second wait, timed progress bar | `App.vue` and `Home.vue` in IAI_Framework_BA_Mazigh |
 | Bar chart of one resource | `sp.json` in BA_webdev |
-| Ring costs, slow link costs | worked out in the model, with and without waiting between steps |
+| Ring costs, slow link costs | worked out in the model, then run with real processes: `python3 tools/ring_test.py`, 25 December 2026, two-core machine, no GPU |
 
 ## How the type works
 

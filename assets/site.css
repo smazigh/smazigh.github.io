@@ -167,7 +167,10 @@ table{width:100%;border-collapse:collapse;font-size:1rem}
 th,td{padding:10px 14px 10px 0;border-top:2px solid var(--line);text-align:left;vertical-align:top}
 thead th{border-top:0;font:400 .875rem/1.4 var(--mono)}
 tbody th{font:900 .9375rem/1.55 var(--mono);width:17rem}
-@media (max-width:560px){tr{display:block;padding:10px 0;border-top:2px solid var(--line)}th,td{display:block;padding:0;border:0}tbody th{width:auto}thead{position:absolute;clip-path:inset(50%)}}
+@media (max-width:560px){.words tr{display:block;padding:10px 0;border-top:2px solid var(--line)}.words :is(th,td){display:block;width:auto;padding:0;border:0}.words thead{position:absolute;clip-path:inset(50%)}}
+.num :is(th,td){width:25%;font-variant-numeric:tabular-nums}
+.num td{font:400 .9375rem/1.55 var(--mono)}
+.num td:last-child{font-weight:900}
 .next{display:flex;flex-wrap:wrap;gap:4px 32px;margin-top:3.4rem;padding-top:14px;border-top:2px solid var(--line)}
 .next a{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:560px){

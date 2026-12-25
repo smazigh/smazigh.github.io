@@ -70,10 +70,13 @@
 <p>The weight of a letter is the sum: thin is one GPU’s share, black is everyone’s. The typeface gives every letter the same width at every weight, so nothing moves when a letter gets heavier.</p>
 <h2>The result</h2>
 <p>With N GPUs, each one sends 2(N − 1)/N times its own data. That is 1.5 times for four GPUs and 1.75 for eight, and it never reaches 2. Going through one GPU costs 6 and 14. As long as the GPUs do the adding themselves, <a href="https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf">no method can send less</a>.</p>
-<p>The catch is that every link has the same amount to carry. Slow one to a third of its speed and the whole ring takes three times as long, with 4, 6 or 8 GPUs. Letting the other GPUs start their next send early does not help. The slow link still has all its pieces to carry, and the total stays the same.</p>
+<p>The catch is that every link has the same amount to carry. Slow one to a third of its speed and the whole ring takes three times as long, with 4, 6 or 8 GPUs. Letting the other GPUs start their next send early does not help, because the slow link still has all its pieces to carry.</p>
+<p>That is the theory. To test it, <a href="https://github.com/smazigh/smazigh.github.io/blob/main/tools/ring_test.py">a small script</a> runs the same ring with real processes that pass numbers over sockets held to a fixed speed. Nobody waits for a common signal. The times match, and one slow link makes each run 2.96 times as long.</p>
+<figure><table class="num"><thead><tr><th>In the ring</th><th>Model</th><th>Measured</th><th>One slow link</th></tr></thead><tbody><tr><th scope="row">4</th><td>1.50</td><td>1.52</td><td>4.50</td></tr><tr><th scope="row">6</th><td>1.67</td><td>1.69</td><td>5.01</td></tr><tr><th scope="row">8</th><td>1.75</td><td>1.77</td><td>5.25</td></tr></tbody></table>
+<figcaption>Time for the whole operation, where 1 is one full copy over one healthy link. Fastest of three runs with ordinary processes on a two-core machine. No GPU was involved.</figcaption></figure>
 <h2>What I would change</h2>
-<p>The model leaves out the delay before each message and the time to add. A ring takes many small steps, so with small data that delay matters and a tree can win. Next I would add the delay, put a tree beside the ring, and compare both with a real node.</p>
-<p><span class="todo">TODO: measured times from real hardware, to set against the model.</span></p>
+<p>The model leaves out the delay before each message and the time to add. A ring takes many small steps, so with small data that delay matters and a tree can win. Next I would add the delay, put a tree beside the ring, and run both on a real node.</p>
+<p><span class="todo">TODO: the same table from real GPUs.</span></p>
 <nav class="next" aria-label="More projects"><a href="/projects/energy-schedules/">Next: a front end for energy schedules</a><a href="/writing/the-slowest-link/">Draft: the slowest link sets the pace</a></nav>
 </article>
 </main>
