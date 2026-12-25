@@ -31,6 +31,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check links, meta tags and page weight
+        run: node tools/check.mjs
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
