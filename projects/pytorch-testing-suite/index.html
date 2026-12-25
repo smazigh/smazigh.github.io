@@ -28,23 +28,23 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top field"><div class="wrap"><a class="me" href="/">Seif Mazigh</a>
+<header class="top field"><div class="wrap"><a class="me" href="/">Seif<span> Mazigh</span></a>
 <nav aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>
 <main id="main">
 <div class="head field"><div class="wrap"><p class="meta">2025</p><h1><span style="font-weight:200">P</span><span style="font-weight:250">y</span><span style="font-weight:300">To</span><span style="font-weight:350">r</span><span style="font-weight:400">c</span><span style="font-weight:450">h t</span><span style="font-weight:500">e</span><span style="font-weight:550">s</span><span style="font-weight:600">t</span><span style="font-weight:650">in</span><span style="font-weight:700">g </span><span style="font-weight:750">s</span><span style="font-weight:800">ui</span><span style="font-weight:850">t</span><span style="font-weight:900">e</span></h1><p>Seven training workloads for checking GPUs before a real job depends on them.</p></div></div>
 <article class="prose wrap">
 <dl class="facts"><dt>Code</dt><dd><a href="https://github.com/smazigh/pytorch-testing-suite">github.com/smazigh/pytorch-testing-suite</a></dd><dt>Made with</dt><dd>Python, PyTorch, Kubernetes, SLURM</dd><dt>Size</dt><dd>7 workloads, 279 test functions</dd></dl>
 <h2>The problem</h2>
-<p>A new GPU machine can pass its health check and still be slow, hot or wrong under load. You want to find that out in the first hour, not three days into a training run. Real training code is the honest test, but it usually drags a dataset, a framework and somebody’s setup along with it.</p>
+<p>A new GPU machine can pass its health check and still be slow, hot or wrong under load. You want to find that out before a training run does. Real training code is the honest test, but it usually drags a dataset and somebody’s setup along with it.</p>
 <h2>The approach</h2>
 <p>Each workload is a small, real training loop. The data is generated in memory, so there is nothing to download and the disk cannot blur the result. One YAML file sets everything, and environment variables can override it.</p>
-<p>The same scripts start in three ways: from a shell script on one machine, as a SLURM batch job, or as a Kubernetes job.</p>
-<div class="scroll wide"><table><thead><tr><th>Workload</th><th>What it does to the GPU</th><th>Shell script and SLURM</th><th>Kubernetes</th></tr></thead><tbody><tr><th scope="row">cnn_training</th><td>ResNet on made-up images</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">transformer_training</th><td>A transformer on made-up tokens</td><td>Yes</td><td>Swap the command</td></tr><tr><th scope="row">mixed_precision</th><td>The same model in FP32 and with AMP</td><td>Yes</td><td>Swap the command</td></tr><tr><th scope="row">gpu_burnin</th><td>Matrix products, convolutions and attention, by default 30 minutes of each</td><td>Yes</td><td>DaemonSet in the docs</td></tr><tr><th scope="row">ppo_training</th><td>Reinforcement learning on a made-up environment</td><td>Yes</td><td>Swap the command</td></tr><tr><th scope="row">ddp_training</th><td>One copy of the model per GPU, gradients summed</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row">fsdp_training</th><td>One model split across GPUs</td><td>Yes</td><td>Swap the command</td></tr></tbody></table></div>
+<table class="wide"><thead><tr><th>Workload</th><th>What it does</th></tr></thead><tbody><tr><th scope="row">cnn_training</th><td>A ResNet on made-up images.</td></tr><tr><th scope="row">transformer_training</th><td>A transformer on made-up text.</td></tr><tr><th scope="row">mixed_precision</th><td>The same model twice, in FP32 and with AMP, to compare speed and memory.</td></tr><tr><th scope="row">gpu_burnin</th><td>Matrix products, convolutions and attention, by default 30 minutes of each.</td></tr><tr><th scope="row">ppo_training</th><td>Reinforcement learning in a made-up environment.</td></tr><tr><th scope="row">ddp_training</th><td>One copy of the model on every GPU, with gradients summed after each step.</td></tr><tr><th scope="row">fsdp_training</th><td>One model split across the GPUs.</td></tr></tbody></table>
+<p>All seven start from a shell script on one machine or as a SLURM batch job. For Kubernetes there are ready job files for the CNN and the DDP training, and the docs show how to put the burn-in on every node.</p>
 <h2>The result</h2>
-<p>Every run prints its progress and leaves two files behind: a JSON summary, and a CSV with one line per step. GPU load, memory and temperature are sampled along the way. The tests need no GPU.</p>
+<p>Every run prints its progress as it goes. All but the FSDP one also leave a JSON summary and a CSV with one line per step. GPU load, memory and temperature are sampled along the way. The tests need no GPU.</p>
 <p><span class="todo">TODO: one real run, with the GPU model and the numbers. The repo has only an example output.</span></p>
 <h2>What I would change</h2>
-<h3>Stop the timer after the GPU, not before</h3>
+<h3>Let the GPU finish before stopping the timer</h3>
 <p>PyTorch hands work to the GPU and <a href="https://docs.pytorch.org/docs/main/notes/cuda.html">returns before it is done</a>. The burn-in and the mixed precision test stop their timer at that moment, and only then read the loss, which is where the waiting happens. So the step times they report are too short. The fix is one line: <code>torch.cuda.synchronize()</code> before reading the clock.</p>
 <figure class="wide"><div class="lanes" role="img" aria-label="Sketch of one training step. The CPU starts the work quickly and the GPU finishes much later. The timer in the code stops when the CPU is done.">
 <div><b>CPU</b><span style="--a:0;--z:22">starts the work</span><span class="idle" style="--a:22;--z:96">waits for the loss</span></div>
@@ -54,7 +54,7 @@
 </div><figcaption>One step of the burn-in. A sketch of the order of events, not a measurement.</figcaption></figure>
 <h3>End with a verdict</h3>
 <p>The config file asks for 95% utilisation, but no code reads that value. The burn-in ends with a summary that a person has to judge. It should end with pass or fail, so a script can act on it.</p>
-<h3>Watch every GPU, not only the first</h3>
+<h3>Report every GPU</h3>
 <p>In the distributed runs only GPU 0 reports its numbers. If GPU 5 is the slow one, all of them slow down and the log cannot say why. The <a href="/projects/ring-all-reduce/">ring all-reduce</a> shows how that happens.</p>
 <nav class="next" aria-label="More projects"><a href="/projects/ring-all-reduce/">Next: a ring all-reduce, in letters</a><a href="/writing/the-timer-stopped-early/">Draft: the timer stopped before the GPU did</a></nav>
 </article>

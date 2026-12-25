@@ -27,7 +27,7 @@
     const wall = $('.wall'), rail = $('.rail'), say = $('.say'), live = $('.live');
     const run = $('.run'), one = $('.one'), pick = $('.pick'), race = $('.race');
     let wide = root.dataset.wide.split('|'), narrow = root.dataset.narrow.split('|');
-    let N, have, s, t, clock, slow = new Set(), playing = false, last = 0, frameId = 0, cells, toks, links;
+    let N, have, hit = [], s, t, clock, slow = new Set(), playing = false, last = 0, frameId = 0, cells, toks, links;
 
     const laps = () => 2 * (N - 1);
     const mod = x => (x % N + N) % N;
@@ -65,26 +65,30 @@
     }
     function reset() {
       have = Array.from({ length: N }, (_, g) => Array(N).fill(1 << g));
-      s = 0; t = 0; clock = 0; draw();
+      s = 0; t = 0; clock = 0; hit = []; draw();
     }
     function land() {
       const sent = have.map((row, g) => [mod(g + 1), sends(g, s), row[sends(g, s)]]);
       for (const [to, c, m] of sent) have[to][c] = s < N - 1 ? have[to][c] | m : m;
+      hit = sent.map(([to, c]) => to * N + c);
       clock += stepCost() / N; s++; t = 0;
     }
     function message() {
       const n = COUNT[N], share = (laps() / N).toFixed(2).replace(/0$/, '');
       if (s >= laps()) return slow.size
         ? `Done, but it took ${SLOW} times as long. ${slow.size === 1 ? 'One slow link' : slow.size + ' slow links'} held up all ${n} GPUs.`
-        : `Done. All ${n} copies are complete, and each GPU sent only ${share} times its own data.`;
+        : `Done. All ${n} copies are complete, and each GPU sent only ${share} times its own data. Now slow a link down.`;
       if (!s && !t) return `Every GPU starts with its own share, so every letter is thin.`;
       return s < N - 1
         ? `First lap, step ${s + 1} of ${N - 1}. Each GPU passes one piece down, and the next one adds it.`
         : `Second lap, step ${s - N + 2} of ${N - 1}. Finished pieces go round again as copies.`;
     }
     function draw() {
-      cells.forEach((row, g) => row.forEach((b, c) => b.style.setProperty('--w', weight(have[g][c]))));
       const moving = t > 0 && s < laps();
+      cells.forEach((row, g) => row.forEach((b, c) => {
+        b.style.setProperty('--w', weight(have[g][c]));
+        b.classList.toggle('hit', !moving && hit.includes(g * N + c));
+      }));
       for (const pair of toks) for (const d of pair) d.style.visibility = 'hidden';
       if (moving) for (let g = 0; g < N; g++) {
         const c = sends(g, s), p = Math.min(1, t / cost(g)), e = p * p * (3 - 2 * p);
@@ -112,7 +116,7 @@
       t += Math.min(60, now - (last || now)) / SEND; last = now;
       if (t >= stepCost() + REST / SEND) {
         land();
-        if (s >= laps()) { playing = false; live.textContent = message(); }
+        if (s >= laps()) { playing = false; live.textContent = message(); setTimeout(() => { if (s >= laps()) { hit = []; draw(); } }, 700); }
       }
       draw();
       if (playing) frameId = requestAnimationFrame(frame);

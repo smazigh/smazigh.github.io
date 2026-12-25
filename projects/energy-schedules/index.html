@@ -28,7 +28,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top field"><div class="wrap"><a class="me" href="/">Seif Mazigh</a>
+<header class="top field"><div class="wrap"><a class="me" href="/">Seif<span> Mazigh</span></a>
 <nav aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>
 <main id="main">
 <div class="head field"><div class="wrap"><p class="meta">2019</p><h1><span style="font-weight:200">A </span><span style="font-weight:250">fr</span><span style="font-weight:300">on</span><span style="font-weight:350">t e</span><span style="font-weight:400">nd </span><span style="font-weight:450">fo</span><span style="font-weight:500">r e</span><span style="font-weight:550">n</span><span style="font-weight:600">er</span><span style="font-weight:650">gy </span><span style="font-weight:700">sc</span><span style="font-weight:750">he</span><span style="font-weight:800">du</span><span style="font-weight:850">le</span><span style="font-weight:900">s</span></h1><p>A day’s power plan is a wall of numbers. This turns it into charts you can page through.</p></div></div>
@@ -39,13 +39,13 @@
 <figure class="wide"><div class="bars" role="img" aria-label="Bar chart of one resource over 24 hours. It runs from 3:00 to 11:00, peaks at 5.72 at 4:00 and 5:00, stops for the afternoon, and runs again at 2.55 from 18:00 to midnight."><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:73.0%"></i><i style="height:95.3%"></i><i style="height:95.3%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i></div><div class="axis" aria-hidden="true"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span></div><figcaption>One resource on one day, from the sample file in the first prototypes. The peak is 5.72; the app labels its values in kWh. The front end shows a whole set of these, together and by share.</figcaption></figure>
 <h2>The approach</h2>
 <p>I made six small versions first, between late June and mid-August 2019. They went from a plain page with a style library to Vue with charts, and settled what the real one should be built on.</p>
-<p>The front end reads the plan once and works out what each chart needs: power per hour, each resource’s share of every hour, and its share of the day. One chart component draws them all, and a button switches it between lines, columns and stacks.</p>
-<p>There is a view for a day and one for a month. The date picker only lets you choose days that have data, and every day in the month view opens the day behind it.</p>
+<p>The front end reads the plan once and works out what each chart needs: power per hour, each resource’s share of every hour, and its share of the day. One chart component draws them all, with buttons to switch between lines, columns and stacks.</p>
+<p>There is a view for a day and one for a month. The date picker only offers days inside the plan, and each of those days in the month view opens its own day view.</p>
 <h2>The result</h2>
 <p>A working front end with day and month views that also fits a phone. The last commit is from 31 October 2019.</p>
 <p><span class="todo">TODO: what happened to it after the thesis, and who used it.</span></p>
 <h2>What I would change</h2>
-<h3>Wait for the data, not for the clock</h3>
+<h3>Wait for the data itself</h3>
 <p>The app starts loading and then waits 3.5 seconds before it prepares the charts. On a slow connection the data is not there yet. The load already returns a promise, so waiting for that is the smaller fix and the right one.</p>
 <h3>Make the progress bar tell the truth</h3>
 <p>The bar on the start page counts to 100 on a timer and then says the data is loaded. It knows nothing about the loading. I would show the real state or no bar at all.</p>
