@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://seif-mazigh.com/sitemap.xml

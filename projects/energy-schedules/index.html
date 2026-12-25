@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A front end for energy schedules | Seif Mazigh</title>
+<meta name="description" content="A Vue front end that turns daily power plans into charts you can page through. Bachelor’s thesis work at KIT, 2019.">
+<link rel="canonical" href="https://seif-mazigh.com/projects/energy-schedules/">
+<meta property="og:title" content="A front end for energy schedules">
+<meta property="og:description" content="A Vue front end that turns daily power plans into charts you can page through. Bachelor’s thesis work at KIT, 2019.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seif-mazigh.com/projects/energy-schedules/">
+<meta property="og:image" content="https://seif-mazigh.com/assets/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name Seif Mazigh set four times, with some letters thin and some heavy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@SeifMazigh">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#5ccfd1">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#07343b">
+<link rel="preload" href="/assets/fonts/azeret-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Seif Mazigh, writing" href="/feed.xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top field"><div class="wrap"><a class="me" href="/">Seif Mazigh</a>
+<nav aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>
+<main id="main">
+<div class="head field"><div class="wrap"><p class="meta">2019</p><h1><span style="font-weight:200">A </span><span style="font-weight:250">fr</span><span style="font-weight:300">on</span><span style="font-weight:350">t e</span><span style="font-weight:400">nd </span><span style="font-weight:450">fo</span><span style="font-weight:500">r e</span><span style="font-weight:550">n</span><span style="font-weight:600">er</span><span style="font-weight:650">gy </span><span style="font-weight:700">sc</span><span style="font-weight:750">he</span><span style="font-weight:800">du</span><span style="font-weight:850">le</span><span style="font-weight:900">s</span></h1><p>A day’s power plan is a wall of numbers. This turns it into charts you can page through.</p></div></div>
+<article class="prose wrap">
+<dl class="facts"><dt>Code</dt><dd><a href="https://github.com/smazigh/IAI_Framework_BA_Mazigh">the front end</a> and <a href="https://github.com/smazigh/BA_webdev">the prototypes before it</a></dd><dt>Made with</dt><dd>JavaScript, Vue, Vuex, Google Charts</dd><dt>Where</dt><dd>Institute for Automation and Applied Informatics (IAI), KIT</dd></dl>
+<h2>The problem</h2>
+<p>A scheduler for a smart grid decides which resource delivers how much power, and when. What comes out is a file: for every day, a list of resources, and for every resource, 24 numbers. A machine can read that. A person needs to see it.</p>
+<figure class="wide"><div class="bars" role="img" aria-label="Bar chart of one resource over 24 hours. It runs from 3:00 to 11:00, peaks at 5.72 at 4:00 and 5:00, stops for the afternoon, and runs again at 2.55 from 18:00 to midnight."><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:73.0%"></i><i style="height:95.3%"></i><i style="height:95.3%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:73.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:0.0%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i><i style="height:42.5%"></i></div><div class="axis" aria-hidden="true"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span></div><figcaption>One resource on one day, from the sample file in the first prototypes. The peak is 5.72; the app labels its values in kWh. The front end shows a whole set of these, together and by share.</figcaption></figure>
+<h2>The approach</h2>
+<p>I made six small versions first, between late June and mid-August 2019. They went from a plain page with a style library to Vue with charts, and settled what the real one should be built on.</p>
+<p>The front end reads the plan once and works out what each chart needs: power per hour, each resource’s share of every hour, and its share of the day. One chart component draws them all, and a button switches it between lines, columns and stacks.</p>
+<p>There is a view for a day and one for a month. The date picker only lets you choose days that have data, and every day in the month view opens the day behind it.</p>
+<h2>The result</h2>
+<p>A working front end with day and month views that also fits a phone. The last commit is from 31 October 2019.</p>
+<p><span class="todo">TODO: what happened to it after the thesis, and who used it.</span></p>
+<h2>What I would change</h2>
+<h3>Wait for the data, not for the clock</h3>
+<p>The app starts loading and then waits 3.5 seconds before it prepares the charts. On a slow connection the data is not there yet. The load already returns a promise, so waiting for that is the smaller fix and the right one.</p>
+<h3>Make the progress bar tell the truth</h3>
+<p>The bar on the start page counts to 100 on a timer and then says the data is loaded. It knows nothing about the loading. I would show the real state or no bar at all.</p>
+<h3>Keep the sample data in the repo</h3>
+<p>The sample plans sit on somebody else’s free storage site. If that goes away, so does the demo.</p>
+<nav class="next" aria-label="More projects"><a href="/projects/pytorch-testing-suite/">Next: PyTorch testing suite</a><a href="/projects/">All projects</a></nav>
+</article>
+</main>
+<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
+</body>
+</html>

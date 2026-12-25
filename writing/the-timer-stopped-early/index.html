@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The timer stopped before the GPU did | Seif Mazigh</title>
+<meta name="description" content="Outline draft: how GPU benchmarks end up timing Python instead of the GPU.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="The timer stopped before the GPU did">
+<meta property="og:description" content="Outline draft: how GPU benchmarks end up timing Python instead of the GPU.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://seif-mazigh.com/writing/the-timer-stopped-early/">
+<meta property="og:image" content="https://seif-mazigh.com/assets/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name Seif Mazigh set four times, with some letters thin and some heavy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@SeifMazigh">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#5ccfd1">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#07343b">
+<link rel="preload" href="/assets/fonts/azeret-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Seif Mazigh, writing" href="/feed.xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top field"><div class="wrap"><a class="me" href="/">Seif Mazigh</a>
+<nav aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/" aria-current="page">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>
+<main id="main">
+<div class="head field"><div class="wrap"><p class="meta"><span class="todo">Outline draft</span></p><h1 style="font-weight:200">The timer stopped before the GPU did</h1><p>How a benchmark can measure Python handing out work, and miss the work itself.</p></div></div>
+<article class="prose wrap">
+<h2>The claim</h2>
+<p>A PyTorch call on a GPU returns before the work is done. If the timer stops there, it measures how fast Python hands out work.</p>
+<h2>The example</h2>
+<p>This is the end of a training step in my own <a href="/projects/pytorch-testing-suite/">testing suite</a>:</p>
+<pre><code>loss.backward()
+optimizer.step()
+
+iter_time = self.benchmark.end_iteration()
+self.benchmark.record_loss(loss.item())</code></pre>
+<p>The waiting happens in <code>loss.item()</code>, one line after the clock was read.</p>
+<h2>The outline</h2>
+<ol>
+<li>What “returns before it is done” means, with the <a href="https://docs.pytorch.org/docs/main/notes/cuda.html">PyTorch notes</a> on it.</li>
+<li>Why the total still looks right while every single step looks too fast.</li>
+<li>Why it can turn a comparison upside down. With mixed precision, the gradient scaler reads a value back from the GPU inside the step, so that timer does wait. The full precision timer does not.</li>
+<li>Two fixes: <code>torch.cuda.synchronize()</code> before reading the clock, or CUDA events.</li>
+<li>A quick check for any benchmark: do the steps add up to the total?</li>
+</ol>
+<h2>Still missing</h2>
+<p><span class="todo">TODO: the same loop before and after the fix on a real GPU, with the model name and both step times.</span></p>
+<nav class="next" aria-label="More writing"><a href="/writing/">All writing</a></nav>
+</article>
+</main>
+<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
+</body>
+</html>

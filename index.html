@@ -3,24 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seif Mazigh</title>
-<meta name="description" content="Seif Mazigh works from the GPU up to the application, and builds things.">
+<title>Seif Mazigh, engineer: from the GPU up to the application</title>
+<meta name="description" content="Seif Mazigh is an engineer who works from the GPU up to the application, and builds things. Projects, writing, and an all-reduce run on letters.">
 <link rel="canonical" href="https://seif-mazigh.com/">
+<meta property="og:title" content="Seif Mazigh">
+<meta property="og:description" content="Seif Mazigh is an engineer who works from the GPU up to the application, and builds things. Projects, writing, and an all-reduce run on letters.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seif-mazigh.com/">
+<meta property="og:image" content="https://seif-mazigh.com/assets/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name Seif Mazigh set four times, with some letters thin and some heavy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@SeifMazigh">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#5ccfd1">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#07343b">
+<link rel="preload" href="/assets/fonts/azeret-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="icon" href="/assets/img/favicons/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/assets/img/favicons/apple-touch-icon.png">
-<link rel="alternate" type="application/atom+xml" title="Seif Mazigh" href="/feed.xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Seif Mazigh, writing" href="/feed.xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Seif Mazigh", "url": "https://seif-mazigh.com/", "image": "https://seif-mazigh.com/assets/img/seif.webp", "sameAs": ["https://github.com/smazigh", "https://www.linkedin.com/in/seifeddine-mazigh-22782b9b", "https://x.com/SeifMazigh"]}</script>
+<script>document.documentElement.classList.add('js')</script>
+<script src="/assets/ring.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="me" href="/" aria-current="page">Seif Mazigh</a><nav aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></header>
+<header class="top field"><div class="wrap"><a class="me" href="/" aria-current="page">Seif Mazigh</a>
+<nav aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>
 <main id="main">
-<h1>Seif Mazigh works from the GPU up to the application, and builds things.</h1>
-<h2>Projects</h2>
-<ul><li><a href="https://github.com/smazigh/pytorch-testing-suite">PyTorch testing suite</a>: workloads that check whether GPUs are fit to train on.</li></ul>
-<h2>Writing</h2>
-<ul><li><a href="/posts/the-reality-of-llms-today/">The Reality of LLMs Today</a>, 23 January 2026</li></ul>
+<section class="hero field"><div class="wrap">
+<div class="intro"><h1><span style="font-weight:200">I w</span><span style="font-weight:250">ork f</span><span style="font-weight:300">rom </span><span style="font-weight:350">the G</span><span style="font-weight:400">PU u</span><span style="font-weight:450">p to t</span><span style="font-weight:500">he a</span><span style="font-weight:550">ppli</span><span style="font-weight:600">cat</span><span style="font-weight:650">ion, </span><span style="font-weight:700">and </span><span style="font-weight:750">I bui</span><span style="font-weight:800">ld t</span><span style="font-weight:850">hing</span><span style="font-weight:900">s.</span></h1>
+<p>Below, four GPUs each start with a quarter of my name’s weight. They pass pieces round a ring and add them up until every copy is complete. It is how GPUs combine what they learned.</p></div>
+<div class="ring" data-wide="SEI|F M|AZI|GH" data-narrow="S|E|I|F" style="--n:4">
+<div class="box">
+<div class="wall wait" role="img" aria-label="The same word on 4 rows, one row for each GPU. Heavy letters are pieces that already hold a share from more GPUs.">
+<div class="row"><b style="--w:100"><span class="w">SEI</span><span class="n">S</span></b><b style="--w:900"><span class="w">F M</span><span class="n">E</span></b><b style="--w:633"><span class="w">AZI</span><span class="n">I</span></b><b style="--w:367"><span class="w">GH</span><span class="n">F</span></b></div>
+<div class="row"><b style="--w:367"><span class="w">SEI</span><span class="n">S</span></b><b style="--w:100"><span class="w">F M</span><span class="n">E</span></b><b style="--w:900"><span class="w">AZI</span><span class="n">I</span></b><b style="--w:633"><span class="w">GH</span><span class="n">F</span></b></div>
+<div class="row"><b style="--w:633"><span class="w">SEI</span><span class="n">S</span></b><b style="--w:367"><span class="w">F M</span><span class="n">E</span></b><b style="--w:100"><span class="w">AZI</span><span class="n">I</span></b><b style="--w:900"><span class="w">GH</span><span class="n">F</span></b></div>
+<div class="row"><b style="--w:900"><span class="w">SEI</span><span class="n">S</span></b><b style="--w:633"><span class="w">F M</span><span class="n">E</span></b><b style="--w:367"><span class="w">AZI</span><span class="n">I</span></b><b style="--w:100"><span class="w">GH</span><span class="n">F</span></b></div>
+</div>
+<div class="rail"><span style="--g:0">GPU 0</span><span style="--g:1">GPU 1</span><span style="--g:2">GPU 2</span><span style="--g:3">GPU 3</span></div>
+</div>
+</div>
+<div class="ctl js-only"><button type="button" class="run">Run</button><button type="button" class="one">Step</button><p class="say"></p><p class="live vh" aria-live="polite"></p></div>
+<p class="no-js">Shown here after the first of two laps: each row has one finished piece. With JavaScript on, you can run it and slow a link down.</p>
+</div></section>
+<section class="band wrap" id="projects"><h2>Projects</h2>
+<ul class="list">
+<li><a href="/projects/pytorch-testing-suite/"><span class="when">2025</span><span class="t">PyTorch testing suite</span><p>Seven training workloads for checking GPUs, on one machine, on Kubernetes or on SLURM. No datasets to download.</p></a></li>
+<li><a href="/projects/ring-all-reduce/"><span class="when">2026</span><span class="t">A ring all-reduce, in letters</span><p>How the name on the home page works, and why one slow link holds up every GPU.</p></a></li>
+<li><a href="/projects/energy-schedules/"><span class="when">2019</span><span class="t">A front end for energy schedules</span><p>My bachelor’s thesis at KIT: a day’s power plan, hour by hour, as charts you can page through.</p></a></li>
+</ul>
+</section>
+<section class="band wrap" id="writing"><h2>Writing</h2>
+<ul class="list small">
+<li><a href="/posts/the-reality-of-llms-today/"><span class="when">23 Jan 2026</span><span class="t">The Reality of LLMs Today: What They Excel At and Where They Fall Short</span><p>Where language models help, where they fail, and how to work with them anyway.</p></a></li>
+<li class=thin><a href="/writing/the-slowest-link/"><span class="when">Outline draft</span><span class="t">The slowest link sets the pace</span><p>One link at a third of its speed makes the whole ring three times slower, however many GPUs it has.</p></a></li>
+<li class=thin><a href="/writing/the-timer-stopped-early/"><span class="when">Outline draft</span><span class="t">The timer stopped before the GPU did</span><p>How a benchmark can measure Python handing out work, and miss the work itself.</p></a></li>
+</ul>
+</section>
 </main>
-<footer class="foot"><p>Seif Mazigh, Ireland</p><p><a href="https://github.com/smazigh">GitHub</a> <a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a> <a href="https://x.com/SeifMazigh">X</a> <a href="/feed.xml">Feed</a></p></footer>
+<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
 </body>
 </html>

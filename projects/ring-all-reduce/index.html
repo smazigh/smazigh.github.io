@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A ring all-reduce, in letters | Seif Mazigh</title>
+<meta name="description" content="How GPUs add up their results without a middleman, run on letters. Slow one link and every GPU waits.">
+<link rel="canonical" href="https://seif-mazigh.com/projects/ring-all-reduce/">
+<meta property="og:title" content="A ring all-reduce, in letters">
+<meta property="og:description" content="How GPUs add up their results without a middleman, run on letters. Slow one link and every GPU waits.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://seif-mazigh.com/projects/ring-all-reduce/">
+<meta property="og:image" content="https://seif-mazigh.com/assets/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The name Seif Mazigh set four times, with some letters thin and some heavy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@SeifMazigh">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#5ccfd1">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#07343b">
+<link rel="preload" href="/assets/fonts/azeret-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="Seif Mazigh, writing" href="/feed.xml">
+<script>document.documentElement.classList.add('js')</script>
+<script src="/assets/ring.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top field"><div class="wrap"><a class="me" href="/">Seif Mazigh</a>
+<nav aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>
+<main id="main">
+<div class="head field"><div class="wrap"><p class="meta">2026</p><h1><span style="font-weight:200">A </span><span style="font-weight:250">ri</span><span style="font-weight:300">ng </span><span style="font-weight:350">a</span><span style="font-weight:400">ll</span><span style="font-weight:450">-r</span><span style="font-weight:500">ed</span><span style="font-weight:550">u</span><span style="font-weight:600">ce</span><span style="font-weight:650">, i</span><span style="font-weight:700">n l</span><span style="font-weight:750">e</span><span style="font-weight:800">tt</span><span style="font-weight:850">er</span><span style="font-weight:900">s</span></h1><p>How GPUs add up what they learned without a middleman, and why one slow link holds up all of them.</p></div></div>
+<section class="lab field"><div class="wrap">
+<div class="ring letters" data-wide="S|E|I|F" data-narrow="S|E|I|F" style="--n:4">
+<div class="box">
+<div class="wall wait" role="img" aria-label="The same word on 4 rows, one row for each GPU. Heavy letters are pieces that already hold a share from more GPUs.">
+<div class="row"><b style="--w:100"><span class="w">S</span><span class="n">S</span></b><b style="--w:900"><span class="w">E</span><span class="n">E</span></b><b style="--w:633"><span class="w">I</span><span class="n">I</span></b><b style="--w:367"><span class="w">F</span><span class="n">F</span></b></div>
+<div class="row"><b style="--w:367"><span class="w">S</span><span class="n">S</span></b><b style="--w:100"><span class="w">E</span><span class="n">E</span></b><b style="--w:900"><span class="w">I</span><span class="n">I</span></b><b style="--w:633"><span class="w">F</span><span class="n">F</span></b></div>
+<div class="row"><b style="--w:633"><span class="w">S</span><span class="n">S</span></b><b style="--w:367"><span class="w">E</span><span class="n">E</span></b><b style="--w:100"><span class="w">I</span><span class="n">I</span></b><b style="--w:900"><span class="w">F</span><span class="n">F</span></b></div>
+<div class="row"><b style="--w:900"><span class="w">S</span><span class="n">S</span></b><b style="--w:633"><span class="w">E</span><span class="n">E</span></b><b style="--w:367"><span class="w">I</span><span class="n">I</span></b><b style="--w:100"><span class="w">F</span><span class="n">F</span></b></div>
+</div>
+<div class="rail"><span style="--g:0">GPU 0</span><span style="--g:1">GPU 1</span><span style="--g:2">GPU 2</span><span style="--g:3">GPU 3</span></div>
+</div>
+</div>
+<div class="side"><div class="ctl js-only"><button type="button" class="run">Run</button><button type="button" class="one">Step</button><label class="vh" for="gpus">Number of GPUs</label><select id="gpus" class="pick"><option value="SEIF">4 GPUs</option><option value="MAZIGH">6 GPUs</option><option value="GRADIENT">8 GPUs</option></select><p class="say"></p><p class="live vh" aria-live="polite"></p></div>
+<dl class="race js-only"><dt>This ring</dt><dd><i class="r"></i><b class="rn">0</b></dd><dt>Through one GPU</dt><dd><i class="o" style="width:100%"></i><b class="on">6</b></dd></dl>
+<p class="js-only fine">Time, where 1 is one full copy over one healthy link. “Through one GPU” sends everything to GPU 0 and back, with healthy links.</p>
+<p class="no-js">Shown here after the first of two laps. With JavaScript on, you can run it with 4, 6 or 8 GPUs and slow links down.</p></div>
+</div></section>
+<article class="prose wrap">
+<dl class="facts"><dt>Code</dt><dd><a href="/assets/ring.js">ring.js</a>, one script with no libraries</dd><dt>Runs</dt><dd>The real algorithm, piece by piece</dd></dl>
+<h2>The problem</h2>
+<p>When several GPUs train one model, each sees different data and works out its own correction, the gradient. Before the next step, every GPU needs the sum of all of them.</p>
+<p>The obvious way is to send everything to one GPU, add it there and send the sum back. Then that GPU’s link carries everybody’s traffic, and each GPU you add makes it worse.</p>
+<h2>The approach</h2>
+<p>Put the GPUs in a ring and cut the data into as many pieces as there are GPUs. On the first lap, each GPU passes one piece to its neighbour, who adds its own share. On the second lap, the finished pieces go round again as copies.</p>
+<figure class="wide"><ol class="steps">
+<li><span class="mini" aria-hidden="true"><i><b style="--w:100">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i><i><b style="--w:100">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i><i><b style="--w:100">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i><i><b style="--w:100">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i></span><small>Start</small></li>
+<li><span class="mini" aria-hidden="true"><i><b style="--w:100">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b class=hit style="--w:367">F</b></i><i><b class=hit style="--w:367">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i><i><b style="--w:100">S</b><b class=hit style="--w:367">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i><i><b style="--w:100">S</b><b style="--w:100">E</b><b class=hit style="--w:367">I</b><b style="--w:100">F</b></i></span><small>Add 1</small></li>
+<li><span class="mini" aria-hidden="true"><i><b style="--w:100">S</b><b style="--w:100">E</b><b class=hit style="--w:633">I</b><b style="--w:367">F</b></i><i><b style="--w:367">S</b><b style="--w:100">E</b><b style="--w:100">I</b><b class=hit style="--w:633">F</b></i><i><b class=hit style="--w:633">S</b><b style="--w:367">E</b><b style="--w:100">I</b><b style="--w:100">F</b></i><i><b style="--w:100">S</b><b class=hit style="--w:633">E</b><b style="--w:367">I</b><b style="--w:100">F</b></i></span><small>Add 2</small></li>
+<li><span class="mini" aria-hidden="true"><i><b style="--w:100">S</b><b class=hit style="--w:900">E</b><b style="--w:633">I</b><b style="--w:367">F</b></i><i><b style="--w:367">S</b><b style="--w:100">E</b><b class=hit style="--w:900">I</b><b style="--w:633">F</b></i><i><b style="--w:633">S</b><b style="--w:367">E</b><b style="--w:100">I</b><b class=hit style="--w:900">F</b></i><i><b class=hit style="--w:900">S</b><b style="--w:633">E</b><b style="--w:367">I</b><b style="--w:100">F</b></i></span><small>Add 3</small></li>
+<li><span class="mini" aria-hidden="true"><i><b class=hit style="--w:900">S</b><b style="--w:900">E</b><b style="--w:633">I</b><b style="--w:367">F</b></i><i><b style="--w:367">S</b><b class=hit style="--w:900">E</b><b style="--w:900">I</b><b style="--w:633">F</b></i><i><b style="--w:633">S</b><b style="--w:367">E</b><b class=hit style="--w:900">I</b><b style="--w:900">F</b></i><i><b style="--w:900">S</b><b style="--w:633">E</b><b style="--w:367">I</b><b class=hit style="--w:900">F</b></i></span><small>Copy 1</small></li>
+<li><span class="mini" aria-hidden="true"><i><b style="--w:900">S</b><b style="--w:900">E</b><b style="--w:633">I</b><b class=hit style="--w:900">F</b></i><i><b class=hit style="--w:900">S</b><b style="--w:900">E</b><b style="--w:900">I</b><b style="--w:633">F</b></i><i><b style="--w:633">S</b><b class=hit style="--w:900">E</b><b style="--w:900">I</b><b style="--w:900">F</b></i><i><b style="--w:900">S</b><b style="--w:633">E</b><b class=hit style="--w:900">I</b><b style="--w:900">F</b></i></span><small>Copy 2</small></li>
+<li><span class="mini" aria-hidden="true"><i><b style="--w:900">S</b><b style="--w:900">E</b><b class=hit style="--w:900">I</b><b style="--w:900">F</b></i><i><b style="--w:900">S</b><b style="--w:900">E</b><b style="--w:900">I</b><b class=hit style="--w:900">F</b></i><i><b class=hit style="--w:900">S</b><b style="--w:900">E</b><b style="--w:900">I</b><b style="--w:900">F</b></i><i><b style="--w:900">S</b><b class=hit style="--w:900">E</b><b style="--w:900">I</b><b style="--w:900">F</b></i></span><small>Copy 3</small></li>
+</ol><figcaption>All six steps with four GPUs. Rows are GPUs, letters are pieces, and yellow marks the piece that has just arrived. After three adds, each row has one finished letter. Three copies later, every row has all four.</figcaption></figure>
+<p>The weight of a letter is the sum: thin is one GPU’s share, black is everyone’s. The typeface gives every letter the same width at every weight, so nothing moves when a letter gets heavier.</p>
+<h2>The result</h2>
+<p>With N GPUs, each one sends 2(N − 1)/N times its own data. That is 1.5 times for four GPUs and 1.75 for eight, and it never reaches 2. Going through one GPU costs 6 and 14. No all-reduce <a href="https://www.cs.fsu.edu/~xyuan/paper/09jpdc.pdf">can send less</a> than the ring.</p>
+<p>The catch is that every link has the same amount to carry. Slow one to a third of its speed and the whole ring takes three times as long, with 4, 6 or 8 GPUs. Letting the others start early does not help. I tried it, and the total stays the same.</p>
+<h2>What I would change</h2>
+<p>The model leaves out the delay before each message and the time to add. A ring takes many small steps, so with small data that delay matters and a tree can win. Next I would add the delay, put a tree beside the ring, and compare both with a real node.</p>
+<p><span class="todo">TODO: measured times from real hardware, to set against the model.</span></p>
+<nav class="next" aria-label="More projects"><a href="/projects/energy-schedules/">Next: a front end for energy schedules</a><a href="/writing/the-slowest-link/">Draft: the slowest link sets the pace</a></nav>
+</article>
+</main>
+<footer class="foot field"><div class="wrap"><p>Seif Mazigh, Ireland</p><a href="https://github.com/smazigh">GitHub</a><a href="https://www.linkedin.com/in/seifeddine-mazigh-22782b9b">LinkedIn</a><a href="https://x.com/SeifMazigh">X</a><a href="/feed.xml">Feed</a></div></footer>
+</body>
+</html>
