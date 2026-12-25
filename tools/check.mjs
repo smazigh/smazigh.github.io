@@ -17,7 +17,7 @@ const text = h => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;
 const pages = [];
 (function walk(dir) {
   for (const f of readdirSync(join(root, dir), { withFileTypes: true })) {
-    if (f.name.startsWith('.') || f.name === 'node_modules') continue;
+    if (/^[._]|^node_modules$/.test(f.name)) continue;
     const p = posix.join(dir, f.name);
     if (f.isDirectory()) walk(p); else if (p.endsWith('.html')) pages.push(p);
   }
