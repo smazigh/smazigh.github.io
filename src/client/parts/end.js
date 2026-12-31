@@ -1,6 +1,6 @@
 import { hush, pluck } from '../sound.js';
 
-export default ({ $, v, sand, pour, still }) => {
+export default ({ $, v, sand, pour }) => {
   const el = $('.end'),
     free = $('.free', el),
     LAND = 2650;
@@ -9,9 +9,8 @@ export default ({ $, v, sand, pour, still }) => {
   const let_go = () => {
       if (v.end.free) return;
       v.end.free = 1;
-      v.end.t0 = still ? -9 : sand().time;
+      v.end.t0 = sand().time;
       free.setAttribute('aria-pressed', true);
-      if (still) pour(true);
       sand().wake();
       thud = setTimeout(() => {
         hush();

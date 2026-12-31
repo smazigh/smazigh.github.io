@@ -10,8 +10,7 @@ export default function sand(c, o) {
     n2 = N * 2,
     PI = Math.PI,
     { sin, cos, abs, min, max, hypot, floor, sqrt, exp, atan2, acos, pow } = Math;
-  const still = !!o.still,
-    cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
+  const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
     sm = (v) => {
       v = cl(v);
       return v * v * (3 - 2 * v);
@@ -290,7 +289,7 @@ export default function sand(c, o) {
   const go = (now) => {
     rest = min(50, rest + now - (last || now));
     last = now;
-    if (still || !key || o.v?.asleep) {
+    if (!key || o.v?.asleep) {
       rest = 0;
       return;
     }
@@ -336,7 +335,7 @@ export default function sand(c, o) {
       fill();
       Q.set(T);
       for (let i = 0; i < n2; i++) {
-        P[i] = T[i] + (still ? 0 : (rnd() - 0.5) * 70);
+        P[i] = T[i] + (rnd() - 0.5) * 70;
         V[i] = 0;
       }
       for (let i = 0; i < N; i++) M[i] = i;
@@ -346,15 +345,6 @@ export default function sand(c, o) {
     show(k, x, y, again, how) {
       if (k === key && !again) return;
       shown = 0;
-      if (still) {
-        key = k;
-        time = 2;
-        fill();
-        for (let i = 0; i < N; i++) M[i] = i;
-        P.set(T);
-        paint();
-        return;
-      }
       const was = ph;
       key = k;
       time = 0;

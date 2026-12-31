@@ -8,8 +8,7 @@ const $ = (q, n = document) => n.querySelector(q),
   $$ = (q, n = document) => [...n.querySelectorAll(q)],
   body = document.body,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches,
-  glide = still ? 'instant' : 'smooth';
+const glide = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 
 const home = $('.home'),
   work = $('.work'),
@@ -39,7 +38,6 @@ const api = {
   $,
   $$,
   v,
-  still,
   glide,
   clamp,
   sand: () => S,
@@ -130,7 +128,6 @@ function boot(first) {
     R: big ? clamp(P[3] / 747, 0.7, 1.05) : clamp(P[3] / 540, 0.56, 0.74),
     ink: '#F6DDB4',
     hot: '#FF9A5A',
-    still,
     O: [G.pic[0], G.pic[1] + PAD, G.pic[2], G.pic[3]],
     at: G.at,
     chart: G.chart,
@@ -245,7 +242,7 @@ function go(first) {
 function flip(el, name) {
   el.dataset.now = name;
   for (const [k, p] of panelsOf(el)) p.classList.toggle('on', k === name);
-  string(el, !still);
+  string(el, true);
 }
 function string(el, plucked) {
   const n = $('.stops', el);
@@ -349,7 +346,7 @@ function turnTo(k) {
   for (const b of $$('.now button[data-sand]')) b.classList.toggle('lit', k === FILM);
 }
 function alternate() {
-  if (still || !FILM || !S || menu || reading || screen !== 'home' || picked() || S.key !== reel) return;
+  if (!FILM || !S || menu || reading || screen !== 'home' || picked() || S.key !== reel) return;
   if (reel === 'face' ? S.shown > 3 : S.ended) {
     turnTo(reel === 'face' ? FILM : 'face');
     pour();

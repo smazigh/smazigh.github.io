@@ -6,7 +6,7 @@ const TUNINGS = { w: [0, 14, 28, 42], o: [0, 14, 24, 38] },
   FIGURE = { 0: 0, 14: 1, 24: 2, 28: 3, 38: 4, 42: 5 };
 const same = (a, b) => (a - b) % 24 === 0;
 
-export default ({ $, $$, v, pour, sand, still }) => {
+export default ({ $, $$, v, pour, sand }) => {
   const el = $('.music'),
     wheel = $('.maqamat'),
     scales = JSON.parse($('.scales', wheel).textContent),

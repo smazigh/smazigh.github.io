@@ -2,7 +2,7 @@ import { pluck } from './sound.js';
 const NOTES = [196, 246.94, 293.66, 392, 440, 587.33, 659.25, 783.99],
   STEP = 300;
 
-export default ({ $, $$, glide, clamp, pour, hold, move, enter, screen, still }) => {
+export default ({ $, $$, glide, clamp, pour, hold, move, enter, screen }) => {
   const work = $('.work'),
     body = document.body;
   if (!work) return { measure() {}, place() {}, find: () => -1, follow() {}, length: 1, stops: () => [0] };
@@ -130,7 +130,7 @@ export default ({ $, $$, glide, clamp, pour, hold, move, enter, screen, still })
   function go(i) {
     if (screen() === 'career') return i >= 0 ? down(i) : pour();
     const off = work.getBoundingClientRect().top;
-    if (screen() !== 'work' || Math.abs(off) < 3 || still) return dive(i);
+    if (screen() !== 'work' || Math.abs(off) < 3 || glide === 'instant') return dive(i);
     scrollTo({ top: work.offsetTop, behavior: 'smooth' });
     setTimeout(() => dive(i), Math.min(420, 120 + Math.abs(off) * 2));
   }

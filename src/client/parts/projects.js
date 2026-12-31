@@ -1,6 +1,6 @@
 import { ready, teach } from '../pictures.js';
 
-export default ({ $, $$, v, still, clamp, sand, pour, screen, near }) => {
+export default ({ $, $$, v, clamp, sand, pour, screen, near }) => {
   const el = $('.projects'),
     names = $$('.rack button', el),
     texts = $$('article', el),
@@ -55,8 +55,7 @@ export default ({ $, $$, v, still, clamp, sand, pour, screen, near }) => {
     near(a.href);
     cancelAnimationFrame(raf);
     last = 0;
-    if (still) step(1);
-    else raf = requestAnimationFrame(slide);
+    raf = requestAnimationFrame(slide);
     if (r.pic && screen() === 'projects') pour(true, 1);
     if (r.pic) return;
     await ready(k);
