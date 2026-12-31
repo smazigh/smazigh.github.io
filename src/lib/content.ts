@@ -9,6 +9,7 @@ const raw = readFileSync('./content/site.yaml', 'utf8'),
 export const site = {
   title: line('title'),
   description: line('description'),
+  count: line('goatcounter') && `https://${line('goatcounter')}.goatcounter.com/count`,
   grep: line('grep')
     .split(',')
     .map((w) => w.trim())

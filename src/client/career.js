@@ -1,3 +1,4 @@
+import { did } from './count.js';
 import { pluck } from './sound.js';
 const NOTES = [196, 246.94, 293.66, 392, 440, 587.33, 659.25, 783.99],
   STEP = 300;
@@ -117,6 +118,7 @@ export default ({ $, $$, glide, clamp, pour, hold, move, enter, screen }) => {
     }
   }
   function dive(i, quiet) {
+    did('career', 'Career deep dive opened');
     hold(() =>
       move(() => {
         if (i >= 0) now = i;

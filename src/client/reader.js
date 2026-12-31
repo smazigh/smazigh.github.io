@@ -1,4 +1,5 @@
 import { alone } from './alone.js';
+import { visit } from './count.js';
 import { progress } from './progress.js';
 import { root } from './root.js';
 
@@ -48,6 +49,7 @@ export default function reader({ onOpen, onClose, where }) {
     const main = page.querySelector('.read');
     if (!main) return (location.href = url);
     if (push) {
+      visit(page);
       if (box.hidden) history.replaceState(history.state, '', home + where());
       try {
         history.pushState({ reader: url }, '', url);

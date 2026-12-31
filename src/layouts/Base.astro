@@ -23,7 +23,7 @@ const SPIRAL =
 ---
 
 <!doctype html>
-<html lang="en" data-root={root} class={long ? 'long' : 'plain'}>
+<html lang="en" data-root={root} data-count={site.count || undefined} class={long ? 'long' : 'plain'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -101,6 +101,9 @@ const SPIRAL =
     <slot name="after" />
   </body>
 </html>
+<script>
+  import '../client/count.js';
+</script>
 
 <style is:global>
   :root {

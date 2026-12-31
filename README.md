@@ -18,7 +18,7 @@ Articles and projects sort themselves, draw their own picture in sand, and get t
 
 | File | What it holds |
 |---|---|
-| `site.yaml` | the title, the address, the words offered next to grep, and the order of the sections. Delete a line to hide a section |
+| `site.yaml` | the title, the address, the words offered next to grep, the GoatCounter code (delete the line to stop counting visits), and the order of the sections. Delete a line to hide a section |
 | `home.md` | the name, the line under it, and what is next |
 | `work/` | one file per job. `line` is the sentence under the chords, the text below is the deep dive, and the numbers under `fields` are the dots in the chart, 0 to 3 |
 | `projects/`, `articles/` | one file each. `draft: true` keeps an article off the site: the two how-tos in there are drafts, for you |
