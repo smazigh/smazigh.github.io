@@ -1,0 +1,297 @@
+---
+import { getCollection } from 'astro:content';
+import Stops from '../components/Stops.astro';
+import { html, page, panels, road, text } from '../lib/content';
+const me = await page('about'),
+  way = await road(),
+  intro = await page('things'),
+  X = (v: number) => (v - 95) / 8.8,
+  Y = (v: number) => (v - 62) / 10;
+const side = (i: number) => {
+  const [x, y] = way.stops[i].at,
+    crowded = way.stops.some((q, k) => k !== i && q.at[0] > x && q.at[0] - x < 170 && Math.abs(q.at[1] - y) < 90);
+  return crowded ? 'west' : X(x) > 78 || X(x) < 22 ? 'south' : 'east';
+};
+const things = (await getCollection('things'))
+  .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+  .map((t) => ({
+    ...t.data,
+    facts: [...html(t).matchAll(/<li>\s*<strong>(.*?)<\/strong>:?\s*(.*?)<\/li>/gs)].map((m) => ({
+      part: text(m[1]),
+      html: m[2].trim(),
+    })),
+  }));
+---
+
+<section class="page" data-on="about" data-part="about">
+  <div class="top">
+    <h2>{me.data.title}</h2>
+    <Stops of={me.data.title!} panels={panels(me, ['about', 'road', 'apart'])} />
+  </div>
+  <div class="panel about on" data-panel="about">
+    <div class="stage" data-stage="name" role="img" aria-label="The name Seif in Arabic, and a sword">
+      <i>S</i>
+      <i>ei</i>
+      <i>f</i>
+    </div>
+    <div class="text">
+      <Fragment set:html={html(me).replace(/\n(?=\S)/g, '<br>')} />
+      <button type="button" class="go say">
+        Hear it
+      </button>
+    </div>
+  </div>
+  <div class="panel road" data-panel="road" data-stops={JSON.stringify(way.stops.map((s) => s.at))}>
+    <div class="stage" data-stage="road">
+      {way.stops.map((s, i) => (
+        <button
+          type="button"
+          class={`spot ${side(i)}${i ? '' : ' sling'}`}
+          aria-pressed="false"
+          style={`left: ${X(s.at[0]).toFixed(1)}%; top: ${Y(s.at[1]).toFixed(1)}%`}
+        >
+          <span>{s.name}</span>
+        </button>
+      ))}
+    </div>
+    <div class="text">
+      <article class="on" data-at="-1">
+        <h3>{way.data.title}</h3>
+        <p>{way.data.hint}</p>
+      </article>
+      {way.stops.map((s, i) => (
+        <article data-at={i}>
+          <h3>{s.name}</h3>
+          <Fragment set:html={s.html} />
+        </article>
+      ))}
+      <article data-at="-2">
+        <h3>Missed</h3>
+        <p>{way.data.missed}</p>
+      </article>
+    </div>
+  </div>
+  <div class="panel apart" data-panel="apart">
+    <div class="stage bench" data-stage="bench">
+      <div class="picks9">
+        {things.map((t) => (
+          <button type="button" class="pick" aria-label={t.title}></button>
+        ))}
+      </div>
+      <button type="button" class="go back2">
+        Put it back
+      </button>
+    </div>
+    <div class="text">
+      <p class="lead">{intro.data.lead}</p>
+      {things.map((t) => (
+        <article data-thing={t.drawing}>
+          <h3>{t.title}</h3>
+          {t.facts.map((f) => (
+            <button type="button" data-part={f.part} set:html={f.html} />
+          ))}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .page .panel .text {
+    bottom: 100px;
+  }
+  .about .stage {
+    --w: min(100vw - 24px, (var(--H) - 394px) * 1.04);
+    left: 50%;
+    translate: -50%;
+    top: calc(126px + (var(--H) - 394px - var(--w) * 0.96) * 0.4);
+    width: var(--w);
+    aspect-ratio: 1000 / 960;
+    cursor: pointer;
+  }
+  .about .text {
+    display: grid;
+    gap: 8px;
+  }
+  .about .text p {
+    font-size: 25px;
+    line-height: 1.26;
+  }
+  .stage i {
+    top: 91%;
+    translate: -50%;
+    font: 600 27px var(--big);
+  }
+  .stage i:nth-child(1) {
+    left: 40%;
+  }
+  .stage i:nth-child(2) {
+    left: 66.5%;
+  }
+  .stage i:nth-child(3) {
+    left: 90%;
+  }
+  .road .stage {
+    --w: min(100vw, (var(--H) - 340px) * 0.88);
+    left: 50%;
+    translate: -50%;
+    top: calc(144px + (var(--H) - 340px - var(--w) * 1.136) * 0.5);
+    width: var(--w);
+    aspect-ratio: 880 / 1000;
+  }
+  .road .text {
+    min-height: 74px;
+  }
+  .spot {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    margin: -26px 0 0 -26px;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1;
+    transition: color 0.3s;
+    text-shadow:
+      0 0 5px var(--wine),
+      0 0 5px var(--wine),
+      0 0 9px var(--wine),
+      0 0 9px var(--wine);
+  }
+  .spot[aria-pressed='true'] {
+    color: var(--rosin);
+  }
+  .sling {
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+    touch-action: none;
+    cursor: grab;
+  }
+  .spot span {
+    position: absolute;
+    padding: 8px;
+    white-space: nowrap;
+  }
+  .east span {
+    left: calc(50% + 14px);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .west span {
+    right: calc(50% + 32px);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .south span {
+    left: 50%;
+    top: calc(50% + 24px);
+    translate: -50%;
+  }
+  .apart .stage {
+    --w: min(100vw - 16px, (var(--H) - 402px) * 0.926);
+    left: 50%;
+    translate: -50%;
+    top: calc(110px + (var(--H) - 402px - var(--w) * 1.08) * 0.5);
+    width: var(--w);
+    aspect-ratio: 1000 / 1080;
+  }
+  .picks9 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
+    height: 100%;
+  }
+  .deep .picks9 {
+    display: none;
+  }
+  .pick {
+    border-radius: 14px;
+  }
+  .apart .text {
+    min-height: 172px;
+  }
+  .apart article button {
+    padding: 4px 0;
+    font-size: 18px;
+    line-height: 1.32;
+    color: var(--quiet);
+    transition: color 0.3s;
+  }
+  .apart article button[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  .apart article button[aria-pressed='true']::before {
+    content: '';
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 9px;
+    border-radius: 50%;
+    background: var(--rosin);
+  }
+  .apart .back2 {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--fit, 1) * 100% - 4px);
+    translate: -50%;
+    white-space: nowrap;
+  }
+  .apart.deep .lead,
+  .apart:not(.deep) .back2 {
+    display: none;
+  }
+  .js .apart article.on {
+    gap: 3px 12px;
+  }
+  @media (min-width: 900px) {
+    .page .panel .text {
+      bottom: 64px;
+    }
+    .about .stage {
+      --w: min(50vw, (var(--H) - 170px) * 1.04);
+      left: auto;
+      right: 40px;
+      translate: none;
+      top: 110px;
+    }
+    .stage i {
+      font-size: 44px;
+    }
+    .about .text p {
+      font-size: clamp(30px, 3vw, 44px);
+    }
+    .about .text {
+      gap: 18px;
+    }
+    .road .stage {
+      --w: min(56vw, (var(--H) - 100px) * 0.88);
+      left: auto;
+      right: 48px;
+      translate: none;
+      top: 80px;
+    }
+    .spot {
+      font-size: 23px;
+    }
+    .west span {
+      right: calc(50% + 48px);
+    }
+    .south span {
+      top: calc(50% + 38px);
+    }
+    .apart .stage {
+      --w: min(56vw, (var(--H) - 110px) * 0.926);
+      left: auto;
+      right: 48px;
+      translate: none;
+      top: 84px;
+    }
+    .apart article button {
+      font-size: clamp(21px, 1.7vw, 25px);
+      padding: 7px 0;
+    }
+    .js .apart article.on {
+      gap: 10px;
+    }
+  }
+</style>

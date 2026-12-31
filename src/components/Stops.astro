@@ -1,0 +1,144 @@
+---
+interface Props {
+  of: string;
+  panels: [string, string][];
+}
+const { of, panels } = Astro.props;
+---
+
+<nav class="stops" aria-label={of}>
+  {panels.map(([name, label]) => (
+    <a href={`#${name}`}>{label}</a>
+  ))}
+  <svg preserveAspectRatio="none" aria-hidden="true">
+    <path />
+  </svg>
+  <i aria-hidden="true"></i>
+</nav>
+<style is:global>
+  .top h2 {
+    font-size: 52px;
+  }
+  .js .top h2 {
+    position: absolute;
+    z-index: 1;
+    left: 19px;
+    top: 62px;
+  }
+  .js .stops {
+    position: absolute;
+    z-index: 2;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 26px;
+    height: 60px;
+    display: flex;
+    font-size: 18px;
+  }
+  .stops a {
+    flex: 1;
+  }
+  .js section:has(.stops) {
+    touch-action: pan-y pinch-zoom;
+  }
+  .stops a {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    padding: 8px 8px 0;
+    text-decoration: none;
+    color: var(--quiet);
+    transition: color 0.3s;
+  }
+  .stops a[aria-current] {
+    color: var(--rosin);
+    font-weight: 700;
+  }
+  .stops svg {
+    position: absolute;
+    left: 4px;
+    top: 32px;
+    width: calc(100% - 8px);
+    height: 28px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .stops path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .stops i {
+    position: absolute;
+    left: 0;
+    top: 46px;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: var(--rosin);
+    pointer-events: none;
+    transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .js .panel {
+    position: absolute;
+    inset: 0;
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+  .js .panel:not(.on) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (min-width: 900px) {
+    .js .top {
+      position: absolute;
+      z-index: 2;
+      left: 53px;
+      top: 92px;
+      display: grid;
+      justify-items: start;
+      gap: 8px;
+    }
+    .js .top h2 {
+      position: static;
+      font-size: 96px;
+    }
+    .js .stops {
+      position: relative;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      margin-left: -4px;
+      height: 76px;
+      font-size: 22px;
+    }
+    .stops a {
+      flex: none;
+    }
+    .stops a {
+      padding: 10px 22px 0;
+    }
+    .stops svg {
+      top: 38px;
+    }
+    .stops i {
+      top: 52px;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+    }
+    .stops path {
+      stroke-width: 3;
+    }
+    .stops a:hover {
+      color: var(--ink);
+    }
+    .stops a[aria-current]:hover {
+      color: var(--rosin);
+    }
+  }
+</style>

@@ -1,43 +1,54 @@
-# Chirpy Starter
+# seif-mazigh.com
 
-[![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)][gem]&nbsp;
-[![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+The whole site is written in Markdown, in [`content/`](content). Change a file, push, and it is live a minute later. You never have to touch the code to change the words.
 
-When installing the [**Chirpy**][chirpy] theme through [RubyGems.org][gem], Jekyll can only read files in the folders
-`_data`, `_layouts`, `_includes`, `_sass` and `assets`, as well as a small part of options of the `_config.yml` file
-from the theme's gem. If you have ever installed this theme gem, you can use the command
-`bundle info --path jekyll-theme-chirpy` to locate these files.
+## Add something
 
-The Jekyll team claims that this is to leave the ball in the user’s court, but this also results in users not being
-able to enjoy the out-of-the-box experience when using feature-rich themes.
+| | |
+|---|---|
+| **An article** | [New file in `content/articles`](https://github.com/smazigh/smazigh.github.io/new/main/content/articles?filename=YYYY-MM-DD-my-title.md&value=%23%20My%20title%0A%0AFirst%20paragraph.%0A). The date is in the file's name. |
+| **A project** | [New file in `content/projects`](https://github.com/smazigh/smazigh.github.io/new/main/content/projects?filename=my-project.md&value=---%0Astatus%3A%20running%0A---%0A%0A%23%20My%20project%0A%0AOne%20sentence%20about%20it.%0A). Optional lines: `picture: ./photo.jpg`, `year: 2026`, `order: 1` to put it first, and `links:` with a name and an address on each line under it. |
+| **A project update** | Open the project's file and add `## 2026-12-30` with a few lines under it. |
+| **A finished project** | In its file, change `status: running` to `status: done`. |
+| **A job** | New file in `content/work`, and its logo in `src/assets/logos`. |
 
-To fully use all the features of **Chirpy**, you need to copy the other critical files from the theme's gem to your
-Jekyll site. The following is a list of targets:
+Articles and projects sort themselves, draw their own picture in sand, and get their own page. A project without a picture gets its name written in sand.
 
-```shell
-.
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
+## Change something
+
+| File | What it holds |
+|---|---|
+| `site.yaml` | the title, the address, the words offered next to grep, and the order of the sections. Delete a line to hide a section |
+| `home.md` | the name, the line under it, and what is next |
+| `work/` | one file per job. `line` is the sentence under the chords, the text below is the deep dive, and the numbers under `fields` are the dots in the chart, 0 to 3 |
+| `projects/`, `articles/` | one file each. `draft: true` keeps an article off the site: the two how-tos in there are drafts, for you |
+| `music.md`, `scales.md` | the music panel, and a table with every scale: one row, one spoke |
+| `about.md`, `road.md`, `things.md`, `things/` | the three panels of About |
+| `contact.md` | the hello, the email address and the links |
+| `end.md` | the last lines, the copyright and the disclaimer |
+
+In `home.md`, a link such as `[violinist](sand:violin)` turns the sand into that picture. A typo stops the build with the name of the file and what is wrong, and the live site stays as it was.
+
+## Run it
+
+```
+npm install
+npm run dev
 ```
 
-To save you time, and also in case you lose some files while copying, we extract those files/configurations of the
-latest version of the **Chirpy** theme and the [CD][CD] workflow to here, so that you can start writing in minutes.
+## How it is made
 
-## Usage
+[Astro](https://astro.build) turns `content/` into plain pages. There is no framework in the browser.
 
-Check out the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy/wiki).
+```
+content/          the words
+src/sections/     one file per section: its markup and its look
+src/pages/        the long page, the article page, the project page
+src/client/       what moves. Each section loads its own script when you get near it
+src/sand/         the engine, and one file of pictures per section
+public/sand/      the shapes the grains fall into
+```
 
-## Contributing
+To add a section: write `content/name.md`, make `src/sections/Name.astro`, and add `name` to the list in `site.yaml`.
 
-This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.
-
-## License
-
-This work is published under [MIT][mit] License.
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+Violin recordings from [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), retuned.

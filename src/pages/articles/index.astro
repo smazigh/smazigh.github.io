@@ -1,0 +1,17 @@
+---
+import Reading from '../../layouts/Reading.astro';
+import { articles, day, root } from '../../lib/content';
+const all = await articles();
+---
+
+<Reading title="All articles" back="articles">
+  <h1>Articles</h1>
+  <ul class="list2">
+    {all.map((a) => (
+      <li>
+        <a href={`${root}articles/${a.slug}.html`}>{a.title}</a>
+        <time datetime={a.date.toISOString().slice(0, 10)}>{day(a.date)}</time>
+      </li>
+    ))}
+  </ul>
+</Reading>

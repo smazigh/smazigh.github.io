@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro';
+import '../styles/reading.css';
+interface Props {
+  title: string;
+  description?: string;
+  back: string;
+  type?: string;
+  wide?: boolean;
+}
+const { title, description, back, type, wide } = Astro.props,
+  { root } = await import('../lib/content');
+---
+
+<Base title={title} description={description} type={type}>
+  <Fragment slot="head">
+    <slot name="head" />
+  </Fragment>
+  <div class:list={['read', { wide }]}>
+    <a class="go up" href={`${root}#${back}`}>
+      {back[0].toUpperCase() + back.slice(1)}
+    </a>
+    <slot />
+  </div>
+</Base>
+<script>
+  import back from '../client/back.js';
+  import { progress } from '../client/progress.js';
+  progress(document.body);
+  back(() => ({ go: () => document.querySelector('.up').click(), page: document.querySelector('.read') }));
+</script>

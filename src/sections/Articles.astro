@@ -1,0 +1,241 @@
+---
+import { articles, day, root, site } from '../lib/content';
+const all = await articles(),
+  offered = site.grep.filter((w) =>
+    all.some((a) => `${a.title} ${a.lines.join(' ')}`.toLowerCase().includes(w.toLowerCase())),
+  );
+---
+
+<section class="page articles" data-on="articles" data-part="articles">
+  <h2>Articles</h2>
+  <div class="stage" data-stage="titles"></div>
+  <label class="grep">
+    grep
+    <input
+      type="text"
+      placeholder=" "
+      aria-label="Search the articles"
+      autocapitalize="off"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+      enterkeyhint="search"
+    />
+    <output></output>
+    <button type="button" class="clear" aria-label="Clear the search" hidden>
+      ×
+    </button>
+  </label>
+  <ol>
+    {all.map((a) => (
+      <li>
+        <a href={`${root}articles/${a.slug}.html`}>
+          <small>
+            <time datetime={a.date.toISOString().slice(0, 10)}>{day(a.date)}</time>
+            <span>{a.minutes} min</span>
+          </small>
+          <strong style={`view-transition-name: a-${a.slug}`}>{a.title}</strong>
+          <span class="hit"></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <div class="cues">
+    {offered.map((w) => (
+      <button type="button" class="cue" aria-pressed="false">
+        {w}
+      </button>
+    ))}
+    <a class="cue older" href={`${root}articles.html`}>
+      Older
+    </a>
+  </div>
+</section>
+
+<style is:global>
+  .articles [hidden] {
+    display: none;
+  }
+  .articles .stage {
+    inset: 0;
+    pointer-events: none;
+  }
+  .grep {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: 120px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    border-bottom: 2.5px solid var(--rosin);
+    font: 600 26px var(--big);
+    color: var(--quiet);
+  }
+  .grep input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    caret-color: var(--rosin);
+  }
+  .grep input:placeholder-shown:not(:focus) {
+    background: linear-gradient(var(--rosin), var(--rosin)) 0 48% / 12px 25px no-repeat;
+    animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      background-size: 0 0;
+    }
+  }
+  .grep output {
+    font: 400 16px var(--sans);
+  }
+  .grep .clear {
+    width: 44px;
+    height: 44px;
+    margin-right: -14px;
+    font: 400 32px/1 var(--sans);
+    color: var(--rosin);
+  }
+  .articles ol {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: 188px;
+    bottom: 100px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.6svh, 26px);
+  }
+  .articles li a {
+    display: block;
+    text-decoration: none;
+  }
+  .articles small {
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--quiet);
+  }
+  .articles time {
+    font-size: inherit;
+  }
+  .grepped small span {
+    color: var(--rosin);
+  }
+  .articles strong {
+    display: block;
+    font: 600 27px/1.16 var(--big);
+    letter-spacing: -0.01em;
+    word-spacing: 0.1em;
+    text-wrap: balance;
+    transition: opacity 0.7s;
+  }
+  .sandy strong {
+    opacity: var(--left, 1);
+    transition: opacity 1.2s 0.5s;
+  }
+  .articles mark {
+    background: none;
+    color: var(--rosin);
+  }
+  .hit {
+    font-size: 17px;
+    line-height: 1.32;
+    color: var(--quiet);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hit:empty {
+    display: none;
+  }
+  .articles .none {
+    pointer-events: none;
+  }
+  .articles .none :is(small, .hit) {
+    opacity: 0;
+  }
+  .articles .cues {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 30px;
+  }
+  .articles .cue[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  html:not(.js) .articles ol {
+    position: static;
+  }
+  html:not(.js) :is(.grep, .articles .cues button) {
+    display: none;
+  }
+  @media (max-width: 599px) {
+    .articles .cues:has(.older:not([hidden])) button:nth-of-type(n + 3) {
+      display: none;
+    }
+  }
+  @media (hover: hover) {
+    .articles li a:hover strong {
+      opacity: 1;
+      color: var(--rosin);
+      transition: opacity 0.25s;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grep input {
+      animation: none !important;
+    }
+  }
+  @media (min-width: 900px) {
+    .grep {
+      top: auto;
+      bottom: 142px;
+      right: auto;
+      width: min(38vw, 560px);
+      height: 68px;
+      font-size: clamp(36px, 3.4vw, 50px);
+      gap: 16px;
+    }
+    .grep input:placeholder-shown:not(:focus) {
+      background-size: 20px 42px;
+    }
+    .grep output {
+      font-size: 20px;
+    }
+    .articles ol {
+      left: 46vw;
+      right: 60px;
+      top: 118px;
+      bottom: 48px;
+      gap: clamp(22px, 4svh, 44px);
+    }
+    .articles small {
+      justify-content: flex-start;
+      gap: 24px;
+      font-size: 19px;
+    }
+    .articles strong {
+      font-size: clamp(32px, 3.1vw, 48px);
+    }
+    .hit {
+      font-size: 21px;
+    }
+    .articles .cues {
+      bottom: 40px;
+    }
+  }
+</style>

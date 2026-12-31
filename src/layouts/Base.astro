@@ -1,0 +1,501 @@
+---
+import { Font } from 'astro:assets';
+import Mute from '../components/Mute.astro';
+import { root, site } from '../lib/content';
+interface Props {
+  title?: string;
+  description?: string;
+  long?: boolean;
+  type?: string;
+}
+const { title, description = site.description, long = false, type = 'website' } = Astro.props,
+  full = title ? `${title}, ${site.title}` : site.title,
+  url = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/index$/, ''), Astro.site);
+const SPIRAL =
+    'M' +
+    Array.from({ length: 91 }, (_, i) => {
+      const a = (i / 90) * 4.4 * Math.PI,
+        r = 25 * Math.exp(-0.12 * a);
+      return `${(r * Math.cos(a + 1)).toFixed(1)} ${(r * Math.sin(a + 1)).toFixed(1)}`;
+    }).join('L'),
+  names = site.sections.filter((s) => s !== 'home' && s !== 'end'),
+  cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+
+<!doctype html>
+<html lang="en" data-root={root} class={long ? 'long' : 'plain'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={url} />
+    <link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href={`${root}rss.xml`} />
+    <meta name="theme-color" content="#4A0F1F" />
+    <Font cssVariable="--reem" preload />
+    <Font cssVariable="--sans" preload={[{ weight: 400 }]} />
+    <slot name="head" />
+    {long && <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>}
+  </head>
+  <body data-screen={long ? 'home' : undefined}>
+    <header>
+      <a
+        class="sm"
+        href={long ? '#home' : root}
+        aria-label={`${site.title
+          .split(' ')
+          .map((w) => w[0])
+          .join('.')}, back to the top`}
+      >
+        <span>
+          {site.title
+            .split(' ')
+            .map((w) => w[0])
+            .join('.')}
+        </span>
+      </a>
+      <nav>
+        {names.map((s) => (
+          <a href={long ? `#${s}` : `${root}#${s}`}>{cap(s)}</a>
+        ))}
+      </nav>
+      {long && (
+        <button id="spin" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="-30 -30 60 60" width="38" height="38" aria-hidden="true">
+            <path d={SPIRAL} fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <path
+              class="wound"
+              d={SPIRAL}
+              style="opacity: 0"
+              fill="none"
+              stroke="#FF9A5A"
+              stroke-width="4"
+              stroke-linecap="round"
+              pathLength="100"
+            />
+          </svg>
+        </button>
+      )}
+    </header>
+    {long && (
+      <div id="menu" hidden>
+        {['home', ...names].map((s) => (
+          <a href={`#${s}`}>{cap(s)}</a>
+        ))}
+        <Mute label="Sound" />
+      </div>
+    )}
+    <div class="floor">
+      {long && <canvas id="sand" aria-hidden="true"></canvas>}
+      <main>
+        <slot />
+      </main>
+    </div>
+    <slot name="after" />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --wine: #4a0f1f;
+    --panel-bg: #300713;
+    --ink: #f6ddb4;
+    --quiet: #d3ae8b;
+    --rosin: #ff9a5a;
+    --pad: 20px;
+    --big: var(--reem), 'Trebuchet MS', sans-serif;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--wine);
+    scrollbar-color: var(--quiet) var(--wine);
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font:
+      17px/1.36 var(--sans),
+      system-ui,
+      sans-serif;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  .sm,
+  #menu {
+    font-family: var(--big);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  a {
+    color: inherit;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  :focus-visible {
+    outline: 3px solid var(--rosin);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition {
+      navigation: none;
+    }
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .floor {
+    position: relative;
+    overflow: clip;
+  }
+  #sand {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  #sand.held {
+    position: fixed;
+  }
+
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    padding: 6px 16px 14px var(--pad);
+    background: linear-gradient(var(--wine) 68%, #4a0f1f00);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sm {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    height: 44px;
+    font-size: 28px;
+    text-decoration: none;
+  }
+  .sm span {
+    transform-origin: 0 50%;
+    transition:
+      transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.5s;
+  }
+  body:not([data-screen='home']) .sm span {
+    transform: scale(0.6);
+    color: var(--quiet);
+  }
+  .sm:hover span {
+    color: var(--ink) !important;
+  }
+  nav {
+    display: none;
+  }
+  #spin {
+    width: 44px;
+    height: 44px;
+  }
+  #spin svg {
+    display: block;
+    margin: 3px;
+  }
+
+  #menu {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    padding: 78px var(--pad) 18px;
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(34px, 6.7svh, 56px);
+  }
+  #menu[hidden] {
+    display: none;
+  }
+  #menu > a {
+    padding: 1svh 0;
+    text-decoration: none;
+  }
+  #menu > a[aria-current] {
+    color: var(--rosin);
+  }
+  #menu .mute {
+    align-self: flex-start;
+    margin: auto 0 0 -3px;
+    font:
+      400 18px/1 var(--sans),
+      system-ui,
+      sans-serif;
+    letter-spacing: 0;
+  }
+  .long main {
+    transition: opacity 0.3s;
+  }
+  .menu :is(main, .reader) {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+
+  html.long.js {
+    scroll-snap-type: y mandatory;
+  }
+  .js main > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    margin-bottom: calc(100lvh - 100svh);
+  } /* the margin is what a phone's address bar leaves when it folds away */
+  .halt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  [data-screen='career'] .halt {
+    scroll-snap-align: start;
+  }
+  .js [data-screen='career'] main > .work {
+    scroll-snap-align: none;
+    margin: 0;
+  }
+  section {
+    position: relative;
+  }
+  [data-screen='career'] main > section:not(.work) {
+    display: none !important;
+  }
+  .page {
+    --H: max(100svh, 600px);
+    height: var(--H);
+    overflow: clip;
+  }
+  .page > h2 {
+    position: absolute;
+    left: 19px;
+    top: 62px;
+    font-size: 52px;
+    z-index: 1;
+  }
+  .page .stage,
+  .page .text {
+    position: absolute;
+  }
+  .page .text {
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 24px;
+  }
+  h3 {
+    font: 600 30px/1.1 var(--big);
+    letter-spacing: -0.02em;
+    word-spacing: 0.14em;
+  }
+  time {
+    color: var(--quiet);
+  }
+  .page p {
+    font-size: 18px;
+  }
+  .page .lead {
+    font-size: 24px;
+    line-height: 1.26;
+  }
+  .js .page article {
+    display: none;
+  }
+  .js .page article.on {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 6px 12px;
+    animation: in 0.35s both;
+  }
+  .page article > :is(p, button, div) {
+    grid-column: 1 / -1;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--rosin);
+    font-weight: 700;
+    font-size: 20px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .cue {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 58px;
+    padding-bottom: 12px;
+    color: var(--rosin);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cue::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 9px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.15s;
+  }
+  .cue:active::after {
+    transform: translateY(4px);
+  }
+  .cues {
+    display: flex;
+    gap: 14px;
+  }
+  .cues > * {
+    flex: 1 1 auto;
+  }
+  .stage i {
+    position: absolute;
+  }
+  @media (min-width: 600px) and (max-width: 899px) {
+    body {
+      font-size: 20px;
+    }
+  }
+  @media (min-width: 900px) {
+    .cue {
+      display: inline-flex;
+      font-size: 24px;
+    }
+    .cues {
+      gap: 40px;
+    }
+    .cues > * {
+      flex: none;
+    }
+    :root {
+      --pad: 56px;
+    }
+    body {
+      font-size: 20px;
+    }
+    header {
+      padding: 20px 52px 20px var(--pad);
+    }
+    .sm {
+      font-size: 34px;
+      margin-right: auto;
+    }
+    header nav {
+      margin-right: 24px;
+    }
+    header nav {
+      display: flex;
+      gap: 28px;
+      font-size: 18px;
+    }
+    header nav a {
+      padding: 12px 0;
+      text-decoration: none;
+    }
+    header nav a[aria-current] {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--rosin);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 6px;
+    }
+    #menu {
+      font-size: clamp(48px, 9.4svh, 92px);
+      padding-top: 104px;
+      padding-bottom: 30px;
+    }
+    .page {
+      --H: max(100svh, 640px);
+    }
+    .page > h2 {
+      left: 53px;
+      top: 92px;
+      font-size: 96px;
+    }
+    h3 {
+      font-size: clamp(44px, 4.4vw, 64px);
+    }
+    time {
+      font-size: 24px;
+    }
+    .page p {
+      font-size: clamp(22px, 1.8vw, 26px);
+    }
+    .page .lead {
+      font-size: clamp(30px, 3vw, 44px);
+    }
+    .page .text {
+      right: auto;
+      width: min(38vw, 560px);
+      bottom: 64px;
+    }
+  }
+  html.long:not(.js)
+    :is(.stage, .rack, .touch, .letters, .tune, .rope, .act, .notes, .name, .back2, .say, .shape, #spin) {
+    display: none;
+  }
+  html.long:not(.js) header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  html.long:not(.js) .page {
+    height: auto;
+    padding: 120px var(--pad) 40px;
+  }
+  html.long:not(.js) .page :is(.text, .lead, .links) {
+    position: static;
+  }
+</style>

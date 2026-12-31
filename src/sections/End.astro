@@ -1,0 +1,176 @@
+---
+import { html, page } from '../lib/content';
+const e = await page('end');
+---
+
+<section class="page end" data-on="end" data-part="end">
+  <div class="code">
+    <button type="button" class="free" aria-pressed="false">
+      <svg viewBox="0 0 12 14" width="15" height="17" aria-hidden="true">
+        <path d="M1.5 1.8V12.2L10.8 7Z" />
+      </svg>
+      <span>{e.data.free}</span>
+    </button>
+    <a href="#home">
+      <svg viewBox="0 0 12 14" width="15" height="17" aria-hidden="true">
+        <path d="M1.5 1.8V12.2L10.8 7Z" />
+      </svg>
+      <span>{e.data.return}</span>
+    </a>
+  </div>
+  <div class="stage" data-stage="brace" role="img" aria-label="A closing brace"></div>
+  <footer set:html={html(e).replace('{year}', String(new Date().getFullYear()))} />
+  <a class="up" href="#home" aria-label="Back to the top">
+    <svg viewBox="0 0 16 34" width="20" height="42" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 28V3M2 9L8 3L14 9" />
+      </g>
+      <circle cx="8" cy="29" r="4" fill="currentColor" />
+    </svg>
+  </a>
+</section>
+
+<style is:global>
+  .code {
+    position: absolute;
+    z-index: 1;
+    left: var(--pad);
+    top: 70px;
+    display: grid;
+    justify-items: start;
+    font: 600 34px/1.1 var(--big);
+    letter-spacing: -0.01em;
+    word-spacing: 0.12em;
+  }
+  .code > * {
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font: inherit;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .code svg {
+    flex: none;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .code span {
+    border-bottom: 2.5px solid;
+    padding-bottom: 3px;
+  }
+  .code > :is(:hover, :active) svg {
+    transform: translateX(4px);
+  }
+  .code > * {
+    color: var(--rosin);
+  }
+  .free[aria-pressed='true'] {
+    color: var(--quiet);
+  }
+  .free[aria-pressed='true'] span {
+    border-color: transparent;
+  }
+  .end .stage {
+    left: 50%;
+    translate: -50%;
+    top: 182px;
+    height: calc(var(--H) - 372px);
+    aspect-ratio: 1;
+    max-width: calc(100vw - 24px);
+    cursor: pointer;
+  }
+  .end footer {
+    position: absolute;
+    left: var(--pad);
+    right: 76px;
+    bottom: 18px;
+    display: grid;
+    gap: 6px;
+  }
+  .page footer p {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .page footer p:first-child {
+    font-size: 18px;
+    color: var(--ink);
+  }
+  footer a {
+    text-underline-offset: 3px;
+  }
+  .end .up {
+    position: absolute;
+    right: 10px;
+    bottom: 14px;
+    width: 52px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    color: var(--rosin);
+  }
+  .up svg {
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .up:hover svg,
+  .up:active svg {
+    transform: translateY(-6px);
+  }
+  html:not(.js) .free {
+    display: none;
+  }
+  html:not(.js) .end footer {
+    position: static;
+  }
+  @media (min-width: 900px) {
+    .code {
+      top: 122px;
+      font-size: clamp(56px, 6vw, 88px);
+    }
+    .code > * {
+      min-height: 100px;
+      gap: 24px;
+    }
+    .code svg {
+      width: 28px;
+      height: 33px;
+    }
+    .code span {
+      border-width: 4px;
+    }
+    .end .stage {
+      left: auto;
+      right: 5vw;
+      translate: none;
+      top: 96px;
+      height: calc(var(--H) - 132px);
+      max-width: 46vw;
+    }
+    .end footer {
+      right: auto;
+      width: min(38vw, 560px);
+      bottom: 56px;
+      gap: 10px;
+    }
+    .end .up {
+      right: auto;
+      left: calc(var(--pad) + min(38vw, 560px) + 28px);
+      bottom: 56px;
+    }
+    .up svg {
+      width: 28px;
+      height: 59px;
+    }
+    .page footer p {
+      font-size: 17px;
+    }
+    .page footer p:first-child {
+      font-size: 24px;
+    }
+  }
+</style>

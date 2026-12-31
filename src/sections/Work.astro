@@ -1,0 +1,349 @@
+---
+import { Image } from 'astro:assets';
+import Mute from '../components/Mute.astro';
+import { html, jobs, picture } from '../lib/content';
+const all = await jobs(),
+  names = [
+    ...new Set([
+      'Software',
+      'IoT',
+      'ML',
+      'Infra',
+      'Applied AI',
+      'Data centres',
+      ...all.flatMap((j) => Object.keys(j.data.fields)),
+    ]),
+  ].filter((n) => all.some((j) => j.data.fields[n]));
+const logos = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*', { eager: true }),
+  logo = (j: (typeof all)[0]) => {
+    const f = logos[`../assets/logos/${j.data.logo}`];
+    if (!f) throw new Error(`content/work/${j.id}.md: the logo ${j.data.logo} is not in src/assets/logos`);
+    return f.default;
+  };
+const items = await Promise.all(
+  all.map(async (j) => ({
+    ...j.data,
+    id: j.id,
+    text: html(j),
+    logo: logo(j),
+    pic: await picture(`work/${j.id}`, j.data.picture, j.data.company),
+    when: j.data.when ?? (j.data.to ? `${j.data.from} to ${j.data.to}` : `${j.data.from} to now`),
+  })),
+);
+---
+
+<section class="work" data-on="work" data-names={names.join(',')}>
+  <div class="view">
+    <h2>Work</h2>
+    <Mute />
+    <a class="cue back" href="#work">
+      Back to the chords
+    </a>
+    <div class="chart" aria-hidden="true"></div>
+    <svg class="cord" aria-hidden="true">
+      <path class="all" />
+      <path class="done" />
+      <g>
+        <path />
+      </g>
+    </svg>
+    <div class="shade"></div>
+    <div class="jobs">
+      {items.map((j) => (
+        <article data-id={j.id} {...j.pic} data-fields={names.map((n) => j.fields[n] ?? 0).join(' ')}>
+          <h3>{j.company}</h3>
+          <time>{j.when}</time>
+          <h4 set:html={j.role.replace(/ (in \S+)$/, ' <span class="nb">$1</span>')} />
+          <p class="line">{j.line}</p>
+          <div class="more" set:html={j.text} />
+        </article>
+      ))}
+      <a class="cue open" href="#career">
+        Career deep dive
+      </a>
+    </div>
+    <div class="picks" role="group" aria-label="Jobs">
+      {items.map((j) => (
+        <button type="button" aria-label={j.company} aria-pressed="false">
+          <span class={`logo ${j.id}`}>
+            <Image src={j.logo} alt="" height={64} />
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  body[data-screen='work']:not(.wait, .menu) #sand {
+    opacity: 0;
+    transition-delay: 0.4s;
+  }
+  .js .view {
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    min-height: 100svh;
+    height: var(--h);
+  }
+  .js [data-screen='career'] .view {
+    height: 100svh;
+  }
+  .work h2 {
+    position: absolute;
+    left: 19px;
+    top: 62px;
+    font-size: 52px;
+  }
+  .work .back {
+    position: absolute;
+    z-index: 2;
+    left: 84px;
+    right: var(--pad);
+    bottom: 30px;
+  }
+  .work .mute {
+    position: absolute;
+    z-index: 2;
+    right: 12px;
+    top: 66px;
+  }
+  .chart,
+  .cord,
+  .shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .chart,
+  .cord {
+    height: 100%;
+  }
+  .chart svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .chart span {
+    position: absolute;
+    transform: translateX(-50%);
+    display: grid;
+    align-content: end;
+    height: 34px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: -0.01em;
+    color: var(--quiet);
+    transition: color 0.3s;
+  }
+  .chart span.on {
+    color: var(--rosin);
+    font-weight: 700;
+  }
+  .chart g {
+    transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .shade {
+    top: var(--panel);
+    bottom: 0;
+    background: var(--panel-bg);
+  }
+  .chart,
+  .shade,
+  .open,
+  .back,
+  .cord {
+    transition:
+      opacity 0.45s,
+      visibility 0.45s;
+  }
+  [data-screen='career'] :is(.chart, .shade, .open),
+  [data-screen='career'] .work .mute,
+  body:not([data-screen='career']) :is(.back, .cord),
+  body[data-screen='home'] .chart,
+  .wait .chart {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .cord .all {
+    stroke: var(--quiet);
+    stroke-opacity: 0.45;
+    stroke-width: 2;
+  }
+  .cord .done {
+    stroke: var(--rosin);
+    stroke-width: 4;
+  }
+  .cord g path {
+    fill: var(--rosin);
+  }
+  .js .jobs {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: calc(var(--panel) + 20px);
+    bottom: 30px;
+  }
+  .js [data-screen='career'] .jobs {
+    left: 84px;
+    right: 18px;
+    top: var(--text);
+    animation: in 0.5s 0.35s both;
+  }
+  .js .jobs .open {
+    position: absolute;
+  }
+  .js .jobs article {
+    display: none;
+  }
+  .js .jobs article.on {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 7px 12px;
+    animation: in 0.35s both;
+  }
+  .jobs h3 {
+    line-height: 1.08;
+  }
+  .jobs h4 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .jobs p {
+    grid-column: 1 / -1;
+    font-size: 18px;
+    line-height: 1.38;
+  }
+  .js .open {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  .jobs .more,
+  [data-screen='career'] .jobs .line {
+    display: none;
+  }
+  [data-screen='career'] .jobs .more,
+  html:not(.js) .jobs .more {
+    display: block;
+  }
+  [data-screen='career'] .jobs article.on {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  [data-screen='career'] .jobs h3 {
+    font-size: 34px;
+  }
+  .picks button {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .picks .logo {
+    --s: 38px;
+    transition:
+      box-shadow 0.25s,
+      transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  [data-screen='work'] .picks .on .logo {
+    box-shadow:
+      0 0 0 3px var(--wine),
+      0 0 0 6px var(--rosin);
+  }
+  [data-screen='career'] .picks button:not(.on) .logo {
+    transform: scale(0.84);
+  }
+  html:not(.js) :is(.back, .open, .picks, .cord, .chart, .shade) {
+    display: none;
+  }
+  @media (max-height: 640px) and (max-width: 899px) {
+    [data-screen='career'] .jobs h3 {
+      font-size: 27px;
+    }
+    [data-screen='career'] .jobs :is(h4, p, time) {
+      font-size: 15.5px;
+      line-height: 1.3;
+    }
+    [data-screen='career'] .jobs article.on {
+      gap: 1px;
+    }
+  }
+  @media (max-width: 379px) {
+    .chart span {
+      font-size: 12px;
+      line-height: 14px;
+    }
+  }
+  @media (min-width: 900px) {
+    .work h2 {
+      left: 53px;
+      top: 92px;
+      font-size: 96px;
+    }
+    .work .mute {
+      left: 306px;
+      right: auto;
+      top: 122px;
+      transform: scale(1.35);
+    }
+    .work .back {
+      left: 330px;
+      right: auto;
+      top: 118px;
+      bottom: auto;
+    }
+    .chart span {
+      font-size: 18px;
+      line-height: 21px;
+      height: 44px;
+    }
+    .shade {
+      display: none;
+    }
+    .js .jobs {
+      left: var(--split);
+      top: var(--panel);
+    }
+    .jobs h3 {
+      font-size: clamp(56px, 5.5vw, 80px);
+    }
+    .jobs :is(h4, p) {
+      font-size: clamp(22px, 1.8vw, 26px);
+    }
+    .js .jobs article.on {
+      gap: 14px;
+    }
+    .js .jobs .open {
+      position: relative;
+      display: inline-flex;
+      margin-top: 18px;
+    }
+    .js [data-screen='career'] .jobs {
+      left: 196px;
+      right: auto;
+      width: min(470px, 32vw);
+    }
+    .js [data-screen='career'] .jobs article.on {
+      gap: 10px;
+    }
+    [data-screen='career'] .jobs h3 {
+      font-size: clamp(48px, 4.6vw, 68px);
+    }
+    .picks .logo {
+      --s: 54px;
+    }
+    .cord .done {
+      stroke-width: 5;
+    }
+  }
+</style>

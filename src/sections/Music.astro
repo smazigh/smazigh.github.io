@@ -1,0 +1,308 @@
+---
+import Peg from '../components/Peg.astro';
+import Stops from '../components/Stops.astro';
+import { html, page, panels, scales } from '../lib/content';
+const e = await page('music'),
+  all = await scales();
+let i = 0;
+const G = {
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': 2,
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+} as const;
+---
+
+<section class="page" data-on="music" data-part="music">
+  <div class="top">
+    <h2>{e.data.title}</h2>
+    <Stops of={e.data.title!} panels={panels(e, ['music', 'maqamat'])} />
+  </div>
+  <div class="panel music on" data-panel="music">
+    <div class="stage" data-stage="plate" role="img" aria-label="Sand on a violin plate"></div>
+    <div class="touch">
+      <svg class="lines" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <div class="letters">
+      {[...'GDAE'].map((c, i) => (
+        <button type="button" aria-label={`String ${i + 1}`}>
+          <span>{c}</span>
+        </button>
+      ))}
+    </div>
+    <div class="text" set:html={html(e)} />
+  </div>
+  <div class="panel maqamat" data-panel="maqamat">
+    <div class="stage" data-stage="wheel">
+      <button type="button" class="play" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path class="tri" d="M7 4.5V19.5L19.5 12Z" />
+          <path class="sq" d="M6 6H18V18H6Z" />
+        </svg>
+      </button>
+    </div>
+    <div class="text">
+      <div class="name">
+        <label>
+          <select aria-label="Scale">
+            {all.map(([family, rows]) => (
+              <optgroup label={family}>
+                {rows.map(([name]) => (
+                  <option value={i++}>{name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <span class="ar" lang="ar" dir="rtl"></span>
+      </div>
+      <div class="notes"></div>
+    </div>
+    <script type="application/json" class="scales" set:html={JSON.stringify(all).replace(/</g, '\\u003c')} />
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <path id="flat" {...G} d="M2 1V19.5C7 16 9.6 13 9 10.6C8.4 8.4 4.5 8.8 2 12" />
+        <path id="half-flat" {...G} d="M2 1V19.5C7 16 9.6 13 9 10.6C8.4 8.4 4.5 8.8 2 12M-1 7.5L6.5 3" />
+        <path id="sharp" {...G} d="M3.4 3.4V21M7.4 1.8V19.4M.6 9.2L10.2 6.6M.6 16.4L10.2 13.8" />
+        <path id="half-sharp" {...G} d="M5.4 2V21M1.4 9L9.4 6.8M1.4 16.2L9.4 14" />
+      </defs>
+    </svg>
+  </div>
+  <Peg />
+</section>
+
+<style is:global>
+  .music .stage {
+    left: 50%;
+    translate: -50%;
+    top: 122px;
+    height: calc(var(--H) - 382px);
+    aspect-ratio: 607 / 1000;
+  }
+  .page .panel.music .text {
+    bottom: 146px;
+  }
+  [data-part='music'] > .tune {
+    position: absolute;
+    left: var(--pad);
+    right: 12px;
+    bottom: 94px;
+  }
+  .touch {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 116px;
+    height: calc(var(--H) - 368px);
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+  .lines {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .lines path {
+    fill: none;
+    stroke: var(--ink);
+    transition: stroke 0.25s;
+  }
+  .lines path.on {
+    stroke: var(--rosin);
+  }
+  .letters {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 202px;
+    display: flex;
+    justify-content: center;
+    font: 600 30px var(--big);
+  }
+  .letters button {
+    width: 78px;
+    height: 48px;
+    text-align: center;
+    transition: color 0.25s;
+  }
+  .letters .on {
+    color: var(--rosin);
+  }
+  .maqamat .stage {
+    --s: min(100vw - 20px, var(--H) - 408px);
+    left: 50%;
+    translate: -50%;
+    top: calc(118px + (var(--H) - 408px - var(--s)) * 0.4);
+    width: var(--s);
+    height: var(--s);
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .maqamat .text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .page .panel.maqamat .text {
+    bottom: 142px;
+  }
+  .play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+  }
+  .play path {
+    fill: var(--rosin);
+  }
+  .play .sq,
+  .playing .play .tri {
+    display: none;
+  }
+  .playing .play .sq {
+    display: inline;
+  }
+  .name {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font: 600 34px/1.15 var(--big);
+    letter-spacing: -0.02em;
+  }
+  .name label {
+    min-width: 0;
+  }
+  .name select {
+    appearance: none;
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 26px 4px 0;
+    border: 0;
+    border-radius: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23FF9A5A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      right 52% no-repeat;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .name :is(option, optgroup) {
+    font:
+      400 17px system-ui,
+      sans-serif;
+    color: #300713;
+    background: #fff6e8;
+  }
+  .ar {
+    font-size: 32px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    font: 600 25px var(--big);
+  }
+  .notes button {
+    position: relative;
+    height: 54px;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: color 0.15s;
+  }
+  .notes svg {
+    margin-top: -5px;
+  }
+  .notes .rings::after {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .notes .on {
+    color: var(--rosin);
+  }
+  @media (min-width: 900px) {
+    .music .stage {
+      left: 74vw;
+      top: 96px;
+      height: calc(var(--H) - 200px);
+    }
+    .touch {
+      left: 54vw;
+      right: 6vw;
+      top: 92px;
+      height: calc(var(--H) - 188px);
+    }
+    .letters {
+      left: 54vw;
+      right: 6vw;
+      bottom: 30px;
+      font-size: 48px;
+    }
+    .letters button {
+      width: 7.4vw;
+      height: 64px;
+    }
+    .page .panel.music .text {
+      bottom: 154px;
+    }
+    [data-part='music'] > .tune {
+      right: auto;
+      bottom: 60px;
+    }
+    .maqamat .stage {
+      --s: min(54vw, var(--H) - 116px);
+      left: auto;
+      right: 40px;
+      translate: none;
+      top: 92px;
+    }
+    .maqamat .text {
+      gap: 14px;
+    }
+    .page .panel.maqamat .text {
+      bottom: 150px;
+    }
+    .name {
+      font-size: 60px;
+    }
+    .name select {
+      background-size: 24px 15px;
+      padding-right: 38px;
+    }
+    .ar {
+      font-size: 52px;
+    }
+    .notes {
+      font-size: 36px;
+    }
+    .notes button {
+      height: 76px;
+    }
+    .play {
+      width: 72px;
+      height: 72px;
+    }
+    .play svg {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import Reading from '../../layouts/Reading.astro';
+import { day, picture, projects, text } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await projects()).map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props,
+  pic = await picture(`projects/${p.id}`, p.picture, p.title);
+---
+
+<Reading title={p.title} description={text(p.summary)} back="projects">
+  <div class="frame" {...pic} role="img" aria-label={`${p.title}, drawn in sand`}>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <h1>{p.title}</h1>
+  <p class="sum">
+    <time>{p.status === 'done' ? (p.year ?? p.latest.getUTCFullYear()) : p.status}</time>{' '}
+    <Fragment set:html={p.summary} />
+  </p>
+  {Object.entries(p.links).length > 0 && (
+    <p class="out">
+      {Object.entries(p.links).map(([name, url]) => (
+        <a class="go" href={url}>
+          {name}
+        </a>
+      ))}
+    </p>
+  )}
+  <div class="prose" set:html={p.about} />
+  {p.log.length > 0 && (
+    <ol class="log">
+      {p.log.map((u) => (
+        <li>
+          <time datetime={u.date.toISOString().slice(0, 10)}>{day(u.date)}</time>
+          {u.title && <h2>{u.title}</h2>}
+          <div class="prose" set:html={u.html} />
+        </li>
+      ))}
+    </ol>
+  )}
+</Reading>
+<script>
+  import { alone } from '../../client/alone.js';
+  alone(document.querySelector('.frame'));
+</script>

@@ -1,0 +1,33 @@
+---
+import Reading from '../../layouts/Reading.astro';
+import { articles, day } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await articles()).map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props,
+  n = a.bars.length,
+  d = a.bars
+    .map((w, i) => {
+      if (!w) return '';
+      const h = Math.min(1, 0.1 + w / 34) * 48;
+      return `M${(i + 0.5).toFixed(1)} ${(50 - h).toFixed(1)}V${(50 + h).toFixed(1)}`;
+    })
+    .join('');
+---
+
+<Reading title={a.title} description={a.summary} back="articles" type="article">
+  <h1 style={`view-transition-name: a-${a.slug}`}>{a.title}</h1>
+  <p class="when">
+    <time datetime={a.date.toISOString().slice(0, 10)}>{day(a.date)}</time>
+    <span>{a.minutes} min</span>
+  </p>
+  <div class="thread" aria-hidden="true">
+    <svg viewBox={`0 0 ${n} 100`} preserveAspectRatio="none">
+      <path d={d} />
+    </svg>
+    <svg class="done" viewBox={`0 0 ${n} 100`} preserveAspectRatio="none">
+      <path d={d} />
+    </svg>
+  </div>
+  <article class="prose" set:html={a.rest} />
+</Reading>

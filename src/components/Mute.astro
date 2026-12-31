@@ -1,0 +1,87 @@
+---
+interface Props {
+  label?: string;
+}
+const { label } = Astro.props;
+---
+
+<button type="button" class="mute" data-mute aria-label="Sound" aria-pressed="false">
+  <svg
+    viewBox="0 0 28 24"
+    width="28"
+    height="24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 9H7.5L13 4.5V19.5L7.5 15H3Z" fill="currentColor" />
+    <g class="waves">
+      <path d="M17 9.2C18.6 10.8 18.6 13.2 17 14.8" />
+      <path d="M20.4 6.4C23.6 9.5 23.6 14.5 20.4 17.6" />
+    </g>
+    <path class="off" d="M18 9L24 15M24 9L18 15" />
+  </svg>
+  {label}
+</button>
+<style is:global>
+  .mute {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 44px;
+    height: 44px;
+    color: var(--quiet);
+    transition: color 0.3s;
+  }
+  .mute .waves {
+    opacity: 0;
+  }
+  .mute .off {
+    transition: opacity 0.2s;
+  }
+  [data-sound='on'] .mute {
+    color: var(--rosin);
+  }
+  [data-sound='on'] .mute .waves {
+    opacity: 1;
+  }
+  [data-sound='on'] .mute .off {
+    opacity: 0;
+  }
+  .mute.ask {
+    animation: ask 1.5s;
+  }
+  .mute.ask .waves {
+    animation: ring 0.5s 3;
+  }
+  .mute.ask .off {
+    animation: hush 1.5s;
+  }
+  @keyframes ask {
+    12%,
+    80% {
+      color: var(--rosin);
+    }
+  }
+  @keyframes ring {
+    0% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes hush {
+    6%,
+    90% {
+      opacity: 0;
+    }
+  }
+  html:not(.js) .mute {
+    display: none;
+  }
+</style>

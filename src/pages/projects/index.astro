@@ -1,0 +1,33 @@
+---
+import Reading from '../../layouts/Reading.astro';
+import { picture, projects, racked, root } from '../../lib/content';
+const all = racked(await projects()),
+  pics = await Promise.all(all.map((p) => picture(`projects/${p.id}`, p.picture, p.title)));
+---
+
+<Reading title="All projects" back="projects" wide>
+  <h1>All projects</h1>
+  <div class="frame tour" data-sand={pics[0]['data-sand']} aria-hidden="true">
+    <canvas></canvas>
+  </div>
+  <ol class="units">
+    {all.map((p, i) => (
+      <li {...pics[i]}>
+        <a href={`${root}projects/${p.id}.html`}>
+          <b>{p.title}</b>
+          <span class={`leds ${p.status}`} aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((n) => (
+              <i style={`--i: ${(n + i * 2) % 5}`}></i>
+            ))}
+          </span>
+          <p set:html={p.summary} />
+          <time>{p.status === 'done' ? (p.year ?? 'done') : p.status}</time>
+        </a>
+      </li>
+    ))}
+  </ol>
+</Reading>
+<script>
+  import { alone } from '../../client/alone.js';
+  alone(document.querySelector('.frame'));
+</script>

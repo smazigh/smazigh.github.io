@@ -1,0 +1,87 @@
+---
+import Mute from './Mute.astro';
+const SPIRAL =
+  'M' +
+  Array.from({ length: 91 }, (_, i) => {
+    const a = (i / 90) * 4.4 * Math.PI,
+      r = 25 * Math.exp(-0.12 * a);
+    return `${(r * Math.cos(a + 1)).toFixed(1)} ${(r * Math.sin(a + 1)).toFixed(1)}`;
+  }).join('L');
+---
+
+<div class="tune">
+  <button type="button" data-tune="w" aria-label="GDAE tuning">
+    {[...'GDAE'].map((c) => (
+      <b>{c}</b>
+    ))}
+  </button>
+  <button type="button" class="peg" aria-label="Turn the peg">
+    <svg data-peg viewBox="-30 -30 60 60" width="44" height="44" aria-hidden="true">
+      <path d={SPIRAL} fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+    </svg>
+  </button>
+  <button type="button" data-tune="o" aria-label="GDGD tuning">
+    {[...'GDGD'].map((c) => (
+      <b>{c}</b>
+    ))}
+  </button>
+  <Mute />
+</div>
+<style is:global>
+  .tune .mute {
+    margin-left: auto;
+  }
+  .tune {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font: 25px var(--big);
+    letter-spacing: 0.05em;
+  }
+  .tune [data-tune] {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--quiet);
+    border-bottom: 3px solid transparent;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .tune b {
+    font-weight: 600;
+    transition: opacity 0.3s;
+  }
+  [data-now='maqamat'] .tune b.no {
+    opacity: 0.3;
+  }
+  body:not([data-way='o']) .tune [data-tune='w'],
+  [data-way='o'] .tune [data-tune='o'] {
+    color: var(--rosin);
+    border-color: var(--rosin);
+  }
+  .peg {
+    width: 44px;
+    height: 44px;
+    color: var(--rosin);
+  }
+  .peg svg {
+    display: block;
+    transition: transform 1s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  @media (min-width: 900px) {
+    .tune .mute {
+      margin-left: 14px;
+      transform: scale(1.35);
+    }
+    .tune {
+      font-size: 38px;
+      gap: 22px;
+    }
+    .peg,
+    .peg svg {
+      width: 64px;
+      height: 64px;
+    }
+  }
+</style>

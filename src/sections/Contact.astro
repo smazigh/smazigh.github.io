@@ -1,0 +1,166 @@
+---
+import { html, page } from '../lib/content';
+const e = await page('contact'),
+  h = html(e),
+  links = [...h.matchAll(/<li>\s*<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)],
+  lead = h.split('<ul>')[0];
+---
+
+<section class="page contact" data-on="contact" data-part="contact" data-connected={e.data.connected}>
+  <h2>{e.data.title}</h2>
+  <div class="stage" data-stage="greet"></div>
+  <div class="lead" set:html={lead} />
+  <div class="rope" aria-hidden="true">
+    <b>you</b>
+    <b>me</b>
+    <span class="packet"></span>
+  </div>
+  <div class="act">
+    <button type="button" class="go hi">
+      {e.data.hello}
+    </button>
+    <span class="said" role="status"></span>
+  </div>
+  <div class="links">
+    {e.data.email && <a data-mail={Buffer.from(`mailto:${e.data.email}`).toString('base64')}>Email</a>}
+    {links.map(([, url, name], i) => (
+      <a href={url} rel="me" style={`top: ${((i + 1) / (links.length + 1)) * 100}%`}>
+        {name}
+      </a>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  .contact .stage {
+    inset: 52px 0 0;
+  }
+  .contact .lead {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: 126px;
+  }
+  .contact .lead p {
+    font: inherit;
+  }
+  .rope {
+    position: absolute;
+    left: 34px;
+    right: 34px;
+    top: 28.5%;
+    height: 84px;
+    cursor: pointer;
+  }
+  .rope b,
+  .packet,
+  .act {
+    font-family: var(--big);
+    font-weight: 600;
+    word-spacing: 0.14em;
+  }
+  .rope b {
+    position: absolute;
+    top: 62px;
+    left: 12px;
+    translate: -50%;
+    font-size: 21px;
+    line-height: 1.2;
+  }
+  .rope b + b {
+    left: auto;
+    right: 12px;
+    translate: 50%;
+  }
+  .packet {
+    position: absolute;
+    left: 0;
+    top: -24px;
+    font-size: 19px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--rosin);
+    opacity: 0;
+  }
+  .act {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(28.5% + 96px);
+    text-align: center;
+    font-size: 30px;
+  }
+  .act .hi {
+    justify-content: center;
+    font: inherit;
+  }
+  .busy .hi {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .linked .hi {
+    display: none;
+  }
+  .said {
+    display: block;
+    line-height: 44px;
+  }
+  .contact:not(.linked) .said {
+    display: none;
+  }
+  .links {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 20px;
+    height: min(41%, 330px);
+  }
+  .js .links a {
+    position: absolute;
+    left: 0;
+    min-width: 44px;
+    min-height: 44px;
+    color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: 12px;
+  }
+  @media (min-width: 900px) {
+    .contact .lead {
+      right: auto;
+      width: 34vw;
+      top: 236px;
+    }
+    .rope {
+      left: 46vw;
+      right: 110px;
+      top: 24%;
+      height: 130px;
+    }
+    .rope b {
+      font-size: 30px;
+      top: 92px;
+    }
+    .packet {
+      font-size: 28px;
+      top: -34px;
+    }
+    .act {
+      left: var(--pad);
+      right: auto;
+      top: auto;
+      bottom: 64px;
+      font-size: 52px;
+      text-align: left;
+    }
+    .said {
+      line-height: 1.2;
+    }
+    .links {
+      left: 46vw;
+      right: 60px;
+      height: 50%;
+      bottom: 40px;
+    }
+  }
+</style>
