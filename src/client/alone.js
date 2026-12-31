@@ -3,8 +3,6 @@ import { ready, teach } from './pictures.js';
 
 export async function alone(el) {
   const first = el.dataset.sand,
-    W = el.clientWidth,
-    H = el.clientHeight,
     c = el.querySelector('canvas'),
     units = [...el.parentNode.querySelectorAll('.units li')],
     page = el.closest('.reader'),
@@ -12,22 +10,37 @@ export async function alone(el) {
     gone = new AbortController(),
     on = { passive: true, signal: gone.signal };
   await ready(first);
-  const S = sand(c, {
-    v: {},
-    W,
-    H,
-    D: Math.min(2, devicePixelRatio || 1),
-    N: 11000,
-    R: Math.min(1.05, Math.max(0.6, H / 480)),
-    ink: '#F6DDB4',
-    hot: '#FF9A5A',
-    O: [0, 8, W, H - 16],
-    finger: 34,
-    F: [1, 0, 0],
-    G: [-60, W + 60, 0],
-  });
-  teach(S);
-  S.begin(first);
+  let S = null,
+    size = '';
+  const start = () => {
+    const W = el.clientWidth,
+      H = el.clientHeight,
+      k = S?.key || first,
+      from = S?.now;
+    if (!H || size === `${W} ${H}`) return;
+    const same = size.startsWith(`${W} `);
+    size = `${W} ${H}`;
+    S?.free();
+    S = sand(c, {
+      v: {},
+      W,
+      H,
+      D: Math.min(2, devicePixelRatio || 1),
+      N: 11000,
+      R: Math.min(1.05, Math.max(0.6, H / 480)),
+      ink: '#F6DDB4',
+      hot: '#FF9A5A',
+      O: [0, 8, W, H - 16],
+      finger: 34,
+      F: [1, 0, 0],
+      G: [-60, W + 60, 0],
+    });
+    teach(S);
+    S.begin(k, same && from);
+  };
+  start();
+  const fit = new ResizeObserver(start);
+  fit.observe(el);
   const at = (e) => {
     const r = c.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
@@ -65,6 +78,7 @@ export async function alone(el) {
   return () => {
     gone.abort();
     seen.disconnect();
+    fit.disconnect();
     S.free();
   };
 }

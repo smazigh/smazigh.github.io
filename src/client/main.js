@@ -70,18 +70,25 @@ const wake = (n) => {
 };
 
 const probe = document.createElement('div');
-probe.style.cssText = 'position:absolute;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+probe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100svh;visibility:hidden;pointer-events:none';
 body.append(probe);
+let stale = false,
+  shape = '';
 function layout() {
   const inside = screen === 'career',
-    y = scrollY;
-  if (inside) body.dataset.screen = 'home';
-  const W = body.clientWidth,
+    y = scrollY,
+    W = body.clientWidth,
     H = probe.offsetHeight,
     big = W >= 900;
   PAD = Math.round(H * 0.7);
   G = { ...G, W, H, big, PAD };
   deep.measure(G);
+  stale = inside;
+  if (!inside) spread(big);
+  deep.place(G);
+  if (inside) scrollTo({ top: y, behavior: 'instant' });
+}
+function spread(big) {
   G.frac = work ? work.offsetTop / Math.max(1, last.offsetTop) : 0;
   for (const n of pages) {
     const top = n.getBoundingClientRect().top;
@@ -98,19 +105,20 @@ function layout() {
   const P = spots.home.face;
   spots.home['*'] = big ? [P[0] + 20, P[1], P[2] - 20, P[3]] : [P[0] - 10, P[1], P[2] + 20, P[3] * 0.95 - 4];
   if (!big) spots.home.dog = [P[0], P[1], P[2], P[3] * 0.84];
-  if (inside) body.dataset.screen = 'career';
-  deep.place(G);
-  if (inside) scrollTo({ top: y, behavior: 'instant' });
 }
+const shapeNow = () => String([G.W, G.H, spots.home.face]);
 
-function boot(first) {
+function boot(first, keep) {
+  shape = shapeNow();
   const { W, H, big } = G,
     P = spots.home.face,
     long = Math.max(...pages.map((n) => n.offsetHeight), H * 1.15),
     tall = PAD + Math.min(long, H * 1.6),
     k = big ? Math.min(P[3] * 1.12, P[2] * 1.15) : P[3] * 1.19,
     old = $('#sand'),
-    c = old.cloneNode();
+    c = old.cloneNode(),
+    from = keep && S?.key === first ? S.now : null,
+    y = old.getBoundingClientRect().top;
   S?.free();
   old.replaceWith(c);
   c.style.height = tall + 'px';
@@ -118,6 +126,7 @@ function boot(first) {
   const s = big ? H * 1.04 : Math.min(H * 0.6, W * 1.12);
   G.at = { scroll: big ? [W * 0.42, H * -0.02, s, s] : [W * 0.3, H - 84 - s, s, s] };
   G.spiral = G.at.scroll[1];
+  if (menu) G.at.scroll[1] -= c.getBoundingClientRect().top;
   aim(first);
   S = sand(c, {
     v,
@@ -146,7 +155,7 @@ function boot(first) {
   });
   teach(S);
   S.known.chart = S.known.face = S.known.scroll = 1;
-  S.begin(first);
+  S.begin(first, from, y - c.getBoundingClientRect().top);
 }
 const aim = (k) => {
   const p = spots[screen]?.[k] || spots[screen]?.['*'];
@@ -232,6 +241,10 @@ function go(first) {
       scrollTo({ top: el.offsetTop, behavior: 'instant' });
     });
     hold = false;
+    if (stale) {
+      layout();
+      if (shape !== shapeNow()) boot(S.key, true);
+    }
     return pour();
   }
   const near = other && el === at;
@@ -456,23 +469,29 @@ const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
 idle(() => ['gpu', 'violin'].forEach(ready));
 for (const e of ['scroll', 'pointerdown', 'keydown'])
   addEventListener(e, () => idle(() => pages.forEach(wake)), { once: true, passive: true });
-let frame = [innerWidth, innerHeight],
-  wait = 0;
-addEventListener('resize', () => {
-  if (innerWidth === frame[0] && (Math.abs(innerHeight - frame[1]) < 130 || document.activeElement?.matches('input')))
-    return;
+let wait = 0,
+  moved = 0;
+addEventListener('scroll', () => (moved = performance.now()), { passive: true });
+const fits = () => probe.offsetHeight === G.H && body.clientWidth === G.W,
+  typing = () => body.clientWidth === G.W && document.activeElement?.matches('input');
+function refit() {
   clearTimeout(wait);
+  if (fits() || typing()) return;
   wait = setTimeout(async () => {
-    frame = [innerWidth, innerHeight];
-    layout();
-    const k = want();
+    if (performance.now() - moved < 100) return refit();
+    const k = want(),
+      same = body.clientWidth === G.W;
     await ready(k);
-    boot(k);
-  }, 180);
-});
+    if (screen !== 'career' && at.offsetHeight < innerHeight + 5) scrollTo({ top: at.offsetTop, behavior: 'instant' });
+    layout();
+    boot(k, same);
+  }, 120);
+}
+new ResizeObserver(refit).observe(probe);
+addEventListener('resize', refit);
+addEventListener('focusout', refit);
 document.fonts.ready.then(() => {
-  const was = String(spots.home.face);
   layout();
-  if (S && String(spots.home.face) !== was) boot(want());
+  if (S && shape !== shapeNow()) boot(want());
   else aim(want());
 });

@@ -329,16 +329,22 @@ export default function sand(c, o) {
       for (let i = 1; i < n2; i += 2) P[i] += dy;
       paint();
     },
-    begin(k) {
+    begin(k, from, dy = 0) {
       key = k;
       known[k] = 1;
+      if (from) {
+        ({ time, shown } = from);
+        Object.assign(known, from.known);
+        P.set(from.P);
+        M.set(from.M);
+        for (let i = 1; i < n2; i += 2) P[i] += dy;
+      }
       fill();
       Q.set(T);
-      for (let i = 0; i < n2; i++) {
-        P[i] = T[i] + (rnd() - 0.5) * 70;
-        V[i] = 0;
+      if (!from) {
+        for (let i = 0; i < n2; i++) P[i] = T[i] + (rnd() - 0.5) * 70;
+        for (let i = 0; i < N; i++) M[i] = i;
       }
-      for (let i = 0; i < N; i++) M[i] = i;
       lv = 0;
       paint();
     },
@@ -387,6 +393,9 @@ export default function sand(c, o) {
     away() {
       px = -999;
       hot = 120;
+    },
+    get now() {
+      return { P, M, time, shown, known };
     },
     get key() {
       return key;
